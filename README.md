@@ -8,7 +8,7 @@
 > Not affiliated with or endorsed by AWS, Amazon, Udemy or Tutorials Dojo.
 > AWS service names are used only to describe the topics.
 
-Live demo: https://charlymae0811.github.io/AIPractitioner/
+Live demo: [https://charlymae0811.github.io/CertificationPrepSite/]
 
 A self-built study kit for AWS certifications: quizzes, timed mock exams,
 flashcards, progress charts, a daily streak, a study buddy, cross-device sync and
