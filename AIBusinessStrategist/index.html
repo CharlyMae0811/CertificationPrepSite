@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Business Strategist — AWS Exam Prep</title>
+<!-- Storage bridge: relays quiz progress between pages on local files
+     (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+html, body { height: 100%; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+}
+
+.shell {
+  position: relative; z-index: 1;
+  height: 100vh; max-width: 1180px; margin: 0 auto;
+  display: grid; grid-template-columns: 320px 1fr;
+}
+
+/* ---------- left rail: identity & exam facts ---------- */
+.rail {
+  border-right: 1px solid var(--ink);
+  padding: 40px 36px 28px 32px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 0;
+}
+.crumb {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; letter-spacing: 1.5px;
+  text-transform: uppercase; margin-bottom: 26px;
+}
+.crumb a { color: var(--muted); text-decoration: none; }
+.crumb a:hover { color: var(--accent); }
+.rail h1 {
+  font-family: 'Fraunces', serif; font-weight: 300;
+  font-size: 27pt; line-height: 1.08; letter-spacing: -0.5px;
+}
+.rail h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.exam-code {
+  display: inline-block; margin-top: 16px;
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; letter-spacing: 1.5px;
+  color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 3px 8px;
+}
+.exam-meta {
+  margin-top: 14px; font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 0.5px; color: var(--muted); line-height: 2;
+}
+.domains { margin-top: 26px; }
+.dm-title {
+  font-family: 'JetBrains Mono', monospace; font-size: 7pt; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+}
+.dm-bar { display: flex; height: 7px; border-radius: 4px; overflow: hidden; }
+.dm-bar span { display: block; height: 100%; }
+.dm-legend { margin-top: 10px; }
+.dm-item {
+  display: flex; align-items: baseline; gap: 7px;
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; letter-spacing: 0.3px;
+  color: #4a453c; padding: 2.5px 0;
+}
+.dm-dot { width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; align-self: center; }
+.dm-pct { margin-left: auto; color: var(--muted); }
+.rail-foot {
+  display: flex; flex-direction: column; gap: 8px;
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.rail-foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; width: fit-content; }
+.rail-foot a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ---------- right board: bento zones ---------- */
+.board {
+  padding: 32px 32px 28px 36px;
+  display: flex; flex-direction: column; gap: 14px;
+  min-height: 0;
+}
+.board-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+  padding-bottom: 4px;
+}
+.board-head .dot { color: var(--accent); }
+
+.zone { display: flex; flex-direction: column; min-height: 0; }
+.zone-learn { flex: 1; }
+.zone-practice { flex: 1.35; }
+.zone-review { flex: 0.62; }
+.zone-label {
+  display: flex; align-items: center; gap: 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 9px;
+}
+.zone-label::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.tiles { flex: 1; display: grid; gap: 12px; min-height: 0; }
+.tiles-learn { grid-template-columns: repeat(3, 1fr); }
+.tiles-practice { grid-template-columns: 1.7fr 1fr; grid-template-rows: 1fr 1fr; }
+.tiles-practice .hero { grid-row: 1 / 3; }
+.tiles-review { grid-template-columns: 1fr; }
+
+.tile {
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; text-decoration: none; color: inherit;
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 0; overflow: hidden;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tile:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(22,19,15,0.08); }
+.t-top { display: flex; justify-content: space-between; align-items: baseline; }
+.t-num { font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; color: var(--muted); }
+.t-arrow { font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: var(--line); transition: color 0.15s, transform 0.15s; }
+.tile:hover .t-arrow { color: var(--accent); transform: translateX(3px); }
+.t-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 13pt; letter-spacing: -0.2px; margin-bottom: 3px; }
+.t-desc { font-size: 8pt; color: var(--muted); line-height: 1.45; }
+
+/* hero tile: the primary action, inverted */
+.tile.hero { background: var(--ink); border-color: var(--ink); }
+.tile.hero .t-num { color: rgba(244,241,234,0.5); }
+.tile.hero .t-name { color: var(--paper); font-size: 17pt; }
+.tile.hero .t-name em { font-style: italic; color: var(--accent); }
+.tile.hero .t-desc { color: rgba(244,241,234,0.65); }
+.tile.hero .t-arrow { color: rgba(244,241,234,0.4); }
+.tile.hero:hover { border-color: var(--accent); }
+.tile.hero:hover .t-arrow { color: var(--accent); }
+
+/* review tile stretches horizontally */
+.tile.wide { flex-direction: row; align-items: center; gap: 18px; }
+.tile.wide .t-top { order: 2; margin-left: auto; }
+.tile.wide .t-name { margin-bottom: 2px; }
+
+/* per-tile hue accents — one palette, used sparingly */
+.tile.tinted { border-top: 3px solid var(--hue); background: color-mix(in srgb, var(--hue) 4.5%, #fff); }
+.tile.tinted .t-num { color: var(--hue); }
+.tile.tinted:hover { border-color: var(--hue); }
+.tile.tinted:hover .t-arrow { color: var(--hue); }
+.tile.hero { border-top: 3px solid var(--accent) !important; }
+
+/* learn tiles: larger, centered titles */
+.tiles-learn .tile { text-align: center; }
+.tiles-learn .tile > div:last-child { margin: auto 0; }
+.tiles-learn .t-name { font-size: 15.5pt; }
+
+/* burger nav */
+.burger-nav { position: fixed; top: 16px; right: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+/* graceful fallback: small screens scroll as a stacked page */
+@media (max-width: 920px), (max-height: 560px) {
+  body { overflow: auto; }
+  .shell { height: auto; grid-template-columns: 1fr; }
+  .rail { border-right: none; border-bottom: 1px solid var(--ink); gap: 24px; }
+  .tiles-learn { grid-template-columns: 1fr; }
+  .tiles-practice { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .tiles-practice .hero { grid-row: auto; }
+  .tile { min-height: 86px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AWSSolutionsArchitect/index.html" class="nav-link" style="color:var(--muted);">Solutions Architect</a>
+    <a href="../AIPractitioner/index.html" class="nav-link" style="color:var(--muted);">AI Practitioner</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link active">Home</a>
+    <a href="overview.html" class="nav-link">Overview</a>
+    <a href="cheatsheet.html" class="nav-link">Cheat Sheet</a>
+    <a href="flashcards.html" class="nav-link">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
+  </div>
+</nav>
+
+<div class="shell">
+
+  <aside class="rail">
+    <div>
+      <div class="crumb"><a href="../index.html">&larr; All certifications</a></div>
+      <h1>AI Business<br><em>Strategist</em></h1>
+      <span class="exam-code">AIB-C01</span>
+      <p class="exam-meta">65 questions &middot; 130 min<br>700/1000 to pass</p>
+      <div class="domains">
+        <div class="dm-title">Exam domain weighting</div>
+        <div class="dm-bar"><span style="width:24%;background:#c75b12;" title="AI Fundamentals &amp; Literacy 24%"></span><span style="width:28%;background:#7a7a3d;" title="AI Strategy &amp; Business Value 28%"></span><span style="width:24%;background:#4a6a8a;" title="Governance &amp; Responsible AI 24%"></span><span style="width:24%;background:#8a4a6a;" title="Readiness &amp; Transformation 24%"></span></div>
+        <div class="dm-legend"><div class="dm-item"><span class="dm-dot" style="background:#c75b12;"></span>AI Fundamentals &amp; Literacy<span class="dm-pct">24%</span></div><div class="dm-item"><span class="dm-dot" style="background:#7a7a3d;"></span>AI Strategy &amp; Business Value<span class="dm-pct">28%</span></div><div class="dm-item"><span class="dm-dot" style="background:#4a6a8a;"></span>Governance &amp; Responsible AI<span class="dm-pct">24%</span></div><div class="dm-item"><span class="dm-dot" style="background:#8a4a6a;"></span>Readiness &amp; Transformation<span class="dm-pct">24%</span></div></div>
+      </div>
+    </div>
+    <div class="rail-foot">
+      <a href="../AIPractitioner/index.html">Switch: AI Practitioner</a>
+      <a href="../AWSSolutionsArchitect/index.html">Switch: Solutions Architect</a>
+      <a href="https://docs.aws.amazon.com/aws-certification/latest/ai-business-strategist-01/ai-business-strategist-01.html" target="_blank">Official exam guide</a>
+    </div>
+  </aside>
+
+  <main class="board">
+    <div class="board-head">
+      <span>Exam Prep <span class="dot">&bull;</span> AIB-C01</span>
+      <span>maedler</span>
+    </div>
+
+    <section class="zone zone-learn">
+      <div class="zone-label">Learn</div>
+      <div class="tiles tiles-learn">
+        <a href="overview.html" class="tile tinted" style="--hue:#c75b12;">
+          <div class="t-top"><span class="t-num">01</span><span class="t-arrow">&rarr;</span></div>
+          <div><div class="t-name">Overview</div><div class="t-desc">All services &amp; concepts with collapsible details</div></div>
+        </a>
+        <a href="cheatsheet.html" class="tile tinted" style="--hue:#7a7a3d;">
+          <div class="t-top"><span class="t-num">02</span><span class="t-arrow">&rarr;</span></div>
+          <div><div class="t-name">Cheat Sheet</div><div class="t-desc">Every service in two or three words</div></div>
+        </a>
+        <a href="flashcards.html" class="tile tinted" style="--hue:#4a6a8a;">
+          <div class="t-top"><span class="t-num">03</span><span class="t-arrow">&rarr;</span></div>
+          <div><div class="t-name">Flashcards</div><div class="t-desc">Flip, study, and clear your stack by section</div></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="zone zone-practice">
+      <div class="zone-label">Practice</div>
+      <div class="tiles tiles-practice">
+        <a href="quiz.html" class="tile hero">
+          <div class="t-top"><span class="t-num">04</span><span class="t-arrow">&rarr;</span></div>
+          <div><div class="t-name">Quiz <em>Me</em></div><div class="t-desc">Multiple-choice practice by topic</div></div>
+        </a>
+        <a href="mock-exam.html" class="tile tinted" style="--hue:#8a4a6a;">
+          <div class="t-top"><span class="t-num">05</span><span class="t-arrow">&rarr;</span></div>
+          <div><div class="t-name">Mock Exam</div><div class="t-desc">65 questions &middot; timed &middot; domain-weighted &middot; full review after</div></div>
+        </a>
+        <a href="questions.html" class="tile tinted" style="--hue:#b08d2a;">
+          <div class="t-top"><span class="t-num">06</span><span class="t-arrow">&rarr;</span></div>
+          <div><div class="t-name">Questions</div><div class="t-desc">Browse the full bank with answers</div></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="zone zone-review">
+      <div class="zone-label">Review</div>
+      <div class="tiles tiles-review">
+        <a href="history.html" class="tile wide">
+          <div class="t-top"><span class="t-num">07</span><span class="t-arrow">&rarr;</span></div>
+          <div><div class="t-name">History &amp; Progress</div><div class="t-desc">Sessions, accuracy charts, and exam scores over time</div></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+</div>
+
+</body>
+</html>

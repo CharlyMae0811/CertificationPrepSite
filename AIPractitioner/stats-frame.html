@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>stats</title>
+<!-- Hidden helper for ../progress.html: sends this certification's question
+     keys, topics, domains and curated flag to the overview page. Shows nothing itself. -->
+<script src="quiz-data.js"></script>
+<script src="curated.js"></script>
+<script src="study-core.js"></script>
+</head><body>
+<script>
+(function () {
+  var cert = CertPrepStudy.certForPath();
+  var items = quizQuestions.map(function (q) {
+    return [CertPrepStudy.keyFor(cert, q), q.section || '', q.domain || '', CertPrepStudy.isCurated(q) ? 1 : 0];
+  });
+  parent.postMessage({ certprepStats: cert, items: items }, '*');
+})();
+</script>
+</body></html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheat Sheet — AWS Solutions Architect (SAA-C03)</title>
+<!-- Storage bridge: relays quiz progress between pages on local files
+     (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@page { size: A4; margin: 12mm; }
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  font-size: 8.5pt;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 32px 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 8px 0 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
+h1 {
+  font-family: 'Fraunces', serif; font-size: 26pt; text-align: center;
+  color: var(--ink); font-weight: 300; letter-spacing: -0.5px; margin-bottom: 8px;
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.subtitle {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt;
+  letter-spacing: 0.5px; color: var(--muted); margin-bottom: 30px; line-height: 1.8;
+}
+
+.cols { columns: 3; column-gap: 26px; }
+@media (max-width: 860px) { .cols { columns: 2; } }
+@media (max-width: 560px) { .cols { columns: 1; } }
+
+.block { break-inside: avoid; margin-bottom: 20px; }
+.block h4 {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--hue, var(--accent));
+  border-top: 2px solid var(--hue, var(--accent)); padding-top: 6px; margin-bottom: 5px;
+}
+.block:nth-of-type(6n+1) { --hue: #c75b12; }
+.block:nth-of-type(6n+2) { --hue: #7a7a3d; }
+.block:nth-of-type(6n+3) { --hue: #4a6a8a; }
+.block:nth-of-type(6n+4) { --hue: #8a4a6a; }
+.block:nth-of-type(6n+5) { --hue: #3d7a4a; }
+.block:nth-of-type(6n+6) { --hue: #b08d2a; }
+
+.ln {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 2.5px 1px; border-bottom: 1px dotted var(--line);
+}
+.ln b { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.ln i { font-style: italic; color: #6b6456; text-align: right; }
+
+.footer {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 36px;
+}
+.footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+.footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Burger Navigation */
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+@media print {
+  body { padding: 0; background: white; font-size: 7pt; }
+  body::before { display: none; }
+  .page-meta, .burger-nav { display: none; }
+  .cols { columns: 3; }
+  .block { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<!-- Burger Nav -->
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AIPractitioner/index.html" class="nav-link" style="color:var(--muted);">AI Practitioner</a>
+    <a href="../AIBusinessStrategist/index.html" class="nav-link" style="color:var(--muted);">AI Business Strategist</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="overview.html" class="nav-link">Overview</a>
+    <a href="cheatsheet.html" class="nav-link active">Cheat Sheet</a>
+    <a href="flashcards.html" class="nav-link">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
+  </div>
+</nav>
+
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> SAA-C03</span>
+  <span>maedler</span>
+</div>
+
+<h1>Cheat <em>Sheet</em></h1>
+
+<div class="cols">
+
+<div class="block"><h4>Compute</h4>
+<div class="ln"><b>EC2</b><i>virtual servers</i></div>
+<div class="ln"><b>Instance Families</b><i>workload-tuned types</i></div>
+<div class="ln"><b>Auto Scaling</b><i>auto add/remove</i></div>
+<div class="ln"><b>Spot</b><i>cheap, reclaimable</i></div>
+<div class="ln"><b>Dedicated Host</b><i>physical BYOL server</i></div>
+<div class="ln"><b>Dedicated Instance</b><i>isolated hardware</i></div>
+<div class="ln"><b>Lambda</b><i>serverless functions</i></div>
+<div class="ln"><b>Fargate</b><i>serverless containers</i></div>
+<div class="ln"><b>Elastic Beanstalk</b><i>PaaS deployment</i></div>
+<div class="ln"><b>Batch</b><i>managed batch jobs</i></div>
+<div class="ln"><b>ECR</b><i>container registry</i></div>
+<div class="ln"><b>ECS</b><i>container orchestration</i></div>
+<div class="ln"><b>EKS</b><i>managed Kubernetes</i></div>
+<div class="ln"><b>Outposts</b><i>AWS on-premises</i></div>
+<div class="ln"><b>Wavelength</b><i>5G edge</i></div>
+<div class="ln"><b>VMware Cloud</b><i>VMware lift-and-shift</i></div>
+</div>
+
+<div class="block"><h4>Storage</h4>
+<div class="ln"><b>S3</b><i>object storage</i></div>
+<div class="ln"><b>S3 Classes</b><i>hot-to-archive tiers</i></div>
+<div class="ln"><b>EBS</b><i>block volumes</i></div>
+<div class="ln"><b>Instance Store</b><i>ephemeral local disk</i></div>
+<div class="ln"><b>EFS</b><i>shared Linux NFS</i></div>
+<div class="ln"><b>FSx</b><i>specialized file systems</i></div>
+<div class="ln"><b>Storage Gateway</b><i>hybrid storage bridge</i></div>
+<div class="ln"><b>Backup</b><i>centralized backups</i></div>
+</div>
+
+<div class="block"><h4>Networking &amp; CDN</h4>
+<div class="ln"><b>VPC</b><i>private network</i></div>
+<div class="ln"><b>Internet Gateway</b><i>internet door</i></div>
+<div class="ln"><b>NAT Gateway</b><i>outbound only</i></div>
+<div class="ln"><b>VPC Endpoints</b><i>private AWS access</i></div>
+<div class="ln"><b>VPC Peering</b><i>VPC-to-VPC link</i></div>
+<div class="ln"><b>Direct Connect</b><i>private fiber line</i></div>
+<div class="ln"><b>Site-to-Site VPN</b><i>encrypted tunnel</i></div>
+<div class="ln"><b>Transit Gateway</b><i>network hub</i></div>
+<div class="ln"><b>Client VPN</b><i>user VPN access</i></div>
+<div class="ln"><b>CloudFront</b><i>CDN edge cache</i></div>
+<div class="ln"><b>Route 53</b><i>DNS, smart routing</i></div>
+<div class="ln"><b>Global Accelerator</b><i>fast static IPs</i></div>
+<div class="ln"><b>ALB</b><i>Layer 7 HTTP</i></div>
+<div class="ln"><b>NLB</b><i>Layer 4, fast</i></div>
+<div class="ln"><b>GLB</b><i>appliance routing</i></div>
+</div>
+
+<div class="block"><h4>Databases</h4>
+<div class="ln"><b>RDS</b><i>managed SQL</i></div>
+<div class="ln"><b>Aurora</b><i>faster cloud SQL</i></div>
+<div class="ln"><b>Aurora Serverless</b><i>auto-scaling compute</i></div>
+<div class="ln"><b>Redshift</b><i>data warehouse</i></div>
+<div class="ln"><b>DynamoDB</b><i>serverless NoSQL</i></div>
+<div class="ln"><b>DocumentDB</b><i>MongoDB compatible</i></div>
+<div class="ln"><b>Keyspaces</b><i>managed Cassandra</i></div>
+<div class="ln"><b>Neptune</b><i>graph database</i></div>
+<div class="ln"><b>ElastiCache</b><i>in-memory cache</i></div>
+</div>
+
+<div class="block"><h4>Security &amp; Identity</h4>
+<div class="ln"><b>IAM</b><i>who does what</i></div>
+<div class="ln"><b>Identity Center</b><i>multi-account SSO</i></div>
+<div class="ln"><b>Cognito</b><i>app user auth</i></div>
+<div class="ln"><b>Directory Service</b><i>managed AD</i></div>
+<div class="ln"><b>KMS</b><i>encryption keys</i></div>
+<div class="ln"><b>CloudHSM</b><i>dedicated HSM</i></div>
+<div class="ln"><b>ACM</b><i>free TLS certs</i></div>
+<div class="ln"><b>Secrets Manager</b><i>rotating secrets</i></div>
+<div class="ln"><b>GuardDuty</b><i>threat detection</i></div>
+<div class="ln"><b>Inspector</b><i>vulnerability scans</i></div>
+<div class="ln"><b>Detective</b><i>investigate findings</i></div>
+<div class="ln"><b>Security Hub</b><i>findings aggregator</i></div>
+<div class="ln"><b>Macie</b><i>PII in S3</i></div>
+<div class="ln"><b>WAF</b><i>web firewall</i></div>
+<div class="ln"><b>Shield</b><i>DDoS protection</i></div>
+<div class="ln"><b>Network Firewall</b><i>VPC firewall</i></div>
+<div class="ln"><b>Firewall Manager</b><i>central rule mgmt</i></div>
+<div class="ln"><b>Artifact</b><i>compliance reports</i></div>
+<div class="ln"><b>Audit Manager</b><i>audit evidence</i></div>
+<div class="ln"><b>RAM</b><i>share resources</i></div>
+</div>
+
+<div class="block"><h4>Integration &amp; Serverless</h4>
+<div class="ln"><b>SNS</b><i>pub/sub push</i></div>
+<div class="ln"><b>SQS</b><i>message queue</i></div>
+<div class="ln"><b>MQ</b><i>ActiveMQ/RabbitMQ migrations</i></div>
+<div class="ln"><b>EventBridge</b><i>event bus</i></div>
+<div class="ln"><b>Step Functions</b><i>workflow orchestration</i></div>
+<div class="ln"><b>AppFlow</b><i>SaaS data sync</i></div>
+<div class="ln"><b>AppSync</b><i>managed GraphQL</i></div>
+<div class="ln"><b>API Gateway</b><i>managed APIs</i></div>
+<div class="ln"><b>Amplify</b><i>full-stack apps</i></div>
+</div>
+
+<div class="block"><h4>Analytics &amp; Streaming</h4>
+<div class="ln"><b>Athena</b><i>SQL on S3</i></div>
+<div class="ln"><b>QuickSight</b><i>BI dashboards</i></div>
+<div class="ln"><b>Glue</b><i>serverless ETL</i></div>
+<div class="ln"><b>Glue Studio</b><i>visual ETL</i></div>
+<div class="ln"><b>Glue DataBrew</b><i>no-code cleaning</i></div>
+<div class="ln"><b>EMR</b><i>big-data clusters</i></div>
+<div class="ln"><b>Lake Formation</b><i>governed data lake</i></div>
+<div class="ln"><b>Kinesis Streams</b><i>real-time streams</i></div>
+<div class="ln"><b>Data Firehose</b><i>stream delivery</i></div>
+<div class="ln"><b>MSK</b><i>managed Kafka</i></div>
+<div class="ln"><b>OpenSearch</b><i>search, log analytics</i></div>
+<div class="ln"><b>Data Exchange</b><i>data marketplace</i></div>
+</div>
+
+<div class="block"><h4>Monitoring</h4>
+<div class="ln"><b>CloudWatch</b><i>metrics, logs, alarms</i></div>
+<div class="ln"><b>CloudTrail</b><i>API audit log</i></div>
+<div class="ln"><b>Config</b><i>config change history</i></div>
+<div class="ln"><b>X-Ray</b><i>request tracing</i></div>
+</div>
+
+<div class="block"><h4>Cost</h4>
+<div class="ln"><b>Budgets</b><i>cost alerts</i></div>
+<div class="ln"><b>Cost &amp; Usage Report</b><i>raw billing data</i></div>
+<div class="ln"><b>Cost Explorer</b><i>visualize spend</i></div>
+<div class="ln"><b>Savings Plans</b><i>commit for discount</i></div>
+<div class="ln"><b>Compute Optimizer</b><i>right-sizing advice</i></div>
+</div>
+
+<div class="block"><h4>Management &amp; Governance</h4>
+<div class="ln"><b>CloudFormation</b><i>IaC templates</i></div>
+<div class="ln"><b>Organizations</b><i>multi-account, SCPs</i></div>
+<div class="ln"><b>Control Tower</b><i>landing zone</i></div>
+<div class="ln"><b>Systems Manager</b><i>fleet operations</i></div>
+<div class="ln"><b>Trusted Advisor</b><i>best-practice checks</i></div>
+<div class="ln"><b>Well-Architected Tool</b><i>pillar review</i></div>
+<div class="ln"><b>Health Dashboard</b><i>service status</i></div>
+<div class="ln"><b>Service Catalog</b><i>approved templates</i></div>
+<div class="ln"><b>License Manager</b><i>license tracking</i></div>
+<div class="ln"><b>Managed Grafana</b><i>open-source dashboards</i></div>
+<div class="ln"><b>Managed Prometheus</b><i>open-source metrics</i></div>
+</div>
+
+<div class="block"><h4>Migration &amp; Transfer</h4>
+<div class="ln"><b>App Migration Service</b><i>lift-and-shift</i></div>
+<div class="ln"><b>DMS</b><i>database migration</i></div>
+<div class="ln"><b>DataSync</b><i>bulk data transfer</i></div>
+<div class="ln"><b>Snow Family</b><i>offline transfer devices</i></div>
+<div class="ln"><b>Transfer Family</b><i>managed SFTP</i></div>
+</div>
+
+<div class="block"><h4>Machine Learning</h4>
+<div class="ln"><b>Comprehend</b><i>text NLP</i></div>
+<div class="ln"><b>Kendra</b><i>enterprise search</i></div>
+<div class="ln"><b>Lex</b><i>chatbots</i></div>
+<div class="ln"><b>Polly</b><i>text-to-speech</i></div>
+<div class="ln"><b>Rekognition</b><i>image/video analysis</i></div>
+<div class="ln"><b>SageMaker AI</b><i>custom ML</i></div>
+<div class="ln"><b>Textract</b><i>document extraction</i></div>
+<div class="ln"><b>Transcribe</b><i>speech-to-text</i></div>
+<div class="ln"><b>Translate</b><i>translation</i></div>
+</div>
+
+<div class="block"><h4>Media &amp; Other</h4>
+<div class="ln"><b>Elastic Transcoder</b><i>video conversion</i></div>
+<div class="ln"><b>Kinesis Video</b><i>video ingestion</i></div>
+<div class="ln"><b>Device Farm</b><i>real-device testing</i></div>
+<div class="ln"><b>Serverless App Repo</b><i>Lambda app store</i></div>
+</div>
+
+</div>
+
+<p class="footer"><a href="overview.html">Need more? Open the Overview</a> &middot; <a href="https://aws.amazon.com/certification/certified-solutions-architect-associate/">SAA-C03 Exam Guide</a></p>
+
+</body>
+</html>

@@ -1,0 +1,634 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Cert Prep progress sync. Invite-only Cognito accounts, an HTTP API that only
+  accepts Cognito access tokens, and one DynamoDB item per user per device.
+
+Parameters:
+  SiteOrigin:
+    Type: String
+    Default: https://your-site.example.com
+  AdminEmail:
+    Type: String
+    Default: you@example.com
+    Description: Receives access-request notifications (confirm the SNS subscription email once).
+  AllowedEmailDomain:
+    Type: String
+    Default: example.com
+    Description: Only addresses at this domain can request an account.
+  MascotModelId:
+    Type: String
+    Default: us.anthropic.claude-haiku-4-5-20251001-v1:0
+    Description: Bedrock cross-region inference profile used by the study mascot (must start with "us.").
+  MascotDailyCap:
+    Type: Number
+    Default: 200
+    Description: Max mascot messages per user per day.
+
+Resources:
+  # ---------- accounts ----------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    Properties:
+      UserPoolName: certprep-users
+      DeletionProtection: ACTIVE
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true      # nobody can sign themselves up
+        InviteMessageTemplate:
+          EmailSubject: "Your Cert Prep sync account"
+          EmailMessage: >-
+            You have been invited to Cert Prep progress sync.<br><br>
+            Study site: <a href="https://your-site.example.com/?signin">https://your-site.example.com</a><br>
+            Click Sync (bottom right) on the site or in the Android app and sign in
+            with your email {username} and this temporary password: {####}<br><br>
+            You will choose your own password on first sign-in. The temporary
+            password expires in 7 days.
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireUppercase: false
+          RequireSymbols: false
+          TemporaryPasswordValidityDays: 7
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: certprep-web-and-app
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false               # public client (browser + app)
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 365
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+
+  # ---------- storage ----------
+  ProgressTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: certprep-progress
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+        - { AttributeName: device, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+        - { AttributeName: device, KeyType: RANGE }
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  # ---------- API handler ----------
+  SyncFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: progress-table
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem]
+                Resource: !GetAtt ProgressTable.Arn
+
+  SyncFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: certprep-sync
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt SyncFunctionRole.Arn
+      Timeout: 10
+      MemorySize: 256
+      Environment:
+        Variables: { TABLE: !Ref ProgressTable }
+      Code:
+        ZipFile: |
+          # The user is always taken from the verified token (sub), never from the request.
+          import base64, gzip, json, os, re, time
+          import boto3
+          from boto3.dynamodb.conditions import Key
+
+          TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE"])
+          MAX_BLOB = 380_000          # DynamoDB items max out at 400 KB
+          MAX_DEVICES = 20
+          DEVICE_RE = re.compile(r"^[A-Za-z0-9-]{8,64}$")
+
+          def resp(code, body):
+              return {"statusCode": code,
+                      "headers": {"content-type": "application/json", "cache-control": "no-store"},
+                      "body": json.dumps(body)}
+
+          def items_for(user):
+              out, kw = [], {"KeyConditionExpression": Key("userId").eq(user)}
+              while True:
+                  r = TABLE.query(**kw)
+                  out += r["Items"]
+                  if "LastEvaluatedKey" not in r:
+                      return out
+                  kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
+
+          def handler(event, _ctx):
+              claims = event["requestContext"]["authorizer"]["jwt"]["claims"]
+              if claims.get("token_use") != "access":
+                  return resp(403, {"error": "access token required"})
+              user = claims["sub"]
+              method = event["requestContext"]["http"]["method"]
+
+              if method == "GET":
+                  devices = {it["device"]: json.loads(gzip.decompress(bytes(it["data"].value)))
+                             for it in items_for(user)}
+                  return resp(200, {"devices": devices})
+
+              if method == "PUT":
+                  device = (event.get("pathParameters") or {}).get("device", "")
+                  if not DEVICE_RE.match(device):
+                      return resp(400, {"error": "bad device id"})
+                  raw = event.get("body") or ""
+                  if event.get("isBase64Encoded"):
+                      raw = base64.b64decode(raw).decode("utf-8")
+                  try:
+                      doc = json.loads(raw)
+                  except ValueError:
+                      return resp(400, {"error": "body must be JSON"})
+                  if not isinstance(doc, dict):
+                      return resp(400, {"error": "body must be a JSON object"})
+                  existing = {it["device"] for it in items_for(user)}
+                  if device not in existing and len(existing) >= MAX_DEVICES:
+                      return resp(409, {"error": "too many devices"})
+                  blob = gzip.compress(json.dumps(doc, separators=(",", ":")).encode("utf-8"))
+                  if len(blob) > MAX_BLOB:
+                      return resp(413, {"error": "progress too large"})
+                  TABLE.put_item(Item={"userId": user, "device": device,
+                                       "data": blob, "updated": int(time.time())})
+                  return resp(200, {"ok": True})
+
+              if method == "DELETE":
+                  for it in items_for(user):
+                      TABLE.delete_item(Key={"userId": user, "device": it["device"]})
+                  return resp(200, {"ok": True})
+
+              return resp(405, {"error": "method not allowed"})
+
+  SyncFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/certprep-sync
+      RetentionInDays: 30
+
+  # ---------- HTTP API (reachable from anywhere, every route needs a token) ----------
+  SyncApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: certprep-sync
+      ProtocolType: HTTP
+      DisableExecuteApiEndpoint: false
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref SiteOrigin
+          - https://appassets.androidplatform.net     # Android app
+          - http://localhost:8459                     # Start Study Server.command
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, PUT, POST, DELETE]
+        MaxAge: 600
+
+  JwtAuthorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref SyncApi
+      Name: cognito
+      AuthorizerType: JWT
+      IdentitySource: [$request.header.Authorization]
+      JwtConfiguration:
+        Issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+        Audience: [!Ref UserPoolClient]
+
+  SyncIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref SyncApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt SyncFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  GetRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: GET /sync
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${SyncIntegration}
+
+  PutRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: PUT /sync/{device}
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${SyncIntegration}
+
+  DeleteRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: DELETE /sync
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${SyncIntegration}
+
+  ApiAccessLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /certprep/sync-api-access
+      RetentionInDays: 30
+
+  SyncStage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: [RequestAccessRoute, MascotChatRoute]
+    Properties:
+      ApiId: !Ref SyncApi
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+      RouteSettings:
+        "POST /access-requests":
+          ThrottlingBurstLimit: 3
+          ThrottlingRateLimit: 0.2
+        "POST /mascot/chat":
+          ThrottlingBurstLimit: 5
+          ThrottlingRateLimit: 1
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogs.Arn
+        Format: '{"id":"$context.requestId","t":"$context.requestTime","ip":"$context.identity.sourceIp","route":"$context.routeKey","status":"$context.status","sub":"$context.authorizer.claims.sub","err":"$context.authorizer.error"}'
+
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SyncFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${SyncApi}/*
+
+  # ---------- access requests ----------
+  AdminsGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: admins
+      UserPoolId: !Ref UserPool
+      Description: Can approve or deny access requests.
+
+  AccessRequestsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: certprep-access-requests
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: email, AttributeType: S }
+      KeySchema:
+        - { AttributeName: email, KeyType: HASH }
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  AccessRequestTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: certprep-access-requests
+      KmsMasterKeyId: alias/aws/sns
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AdminEmail
+
+  AccessFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: access-requests
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Scan]
+                Resource: !GetAtt AccessRequestsTable.Arn
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: !Ref AccessRequestTopic
+              - Effect: Allow
+                Action: [cognito-idp:AdminCreateUser, cognito-idp:AdminGetUser]
+                Resource: !GetAtt UserPool.Arn
+              - Effect: Allow
+                Action: [kms:GenerateDataKey, kms:Decrypt]
+                Resource: "*"
+                Condition:
+                  StringEquals: { "kms:ViaService": !Sub "sns.${AWS::Region}.amazonaws.com" }
+
+  AccessFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: certprep-access
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt AccessFunctionRole.Arn
+      Timeout: 10
+      MemorySize: 256
+      Environment:
+        Variables:
+          TABLE: !Ref AccessRequestsTable
+          TOPIC: !Ref AccessRequestTopic
+          POOL: !Ref UserPool
+          DOMAIN: !Ref AllowedEmailDomain
+          SITE: !Ref SiteOrigin
+      Code:
+        ZipFile: |
+          import json, os, re, time, base64, boto3
+          T = boto3.resource("dynamodb").Table(os.environ["TABLE"])
+          SNS, IDP = boto3.client("sns"), boto3.client("cognito-idp")
+          POOL, SITE = os.environ["POOL"], os.environ["SITE"]
+          EMAIL = re.compile(r"^[a-z0-9._%+-]{1,64}@" + re.escape(os.environ["DOMAIN"].lower()) + "$")
+          MAX_PENDING, WEEK = 30, 7 * 86400
+
+          def r(c, b):
+              return {"statusCode": c, "headers": {"content-type": "application/json", "cache-control": "no-store"},
+                      "body": json.dumps(b)}
+
+          def clean(s, n):
+              s = re.sub(r"\S*(://|www\.)\S*", "[link removed]", str(s or ""))
+              return re.sub(r"[\x00-\x1f<>]", " ", s)[:n].strip()
+
+          def body(e):
+              b = e.get("body") or "{}"
+              if e.get("isBase64Encoded"): b = base64.b64decode(b).decode()
+              try: return json.loads(b)
+              except ValueError: return {}
+
+          def pending():
+              out, kw = [], {}
+              while True:
+                  p = T.scan(**kw)
+                  out += [i for i in p["Items"] if i.get("status") == "pending"]
+                  if "LastEvaluatedKey" not in p: return out
+                  kw["ExclusiveStartKey"] = p["LastEvaluatedKey"]
+
+          def exists(email):
+              try:
+                  IDP.admin_get_user(UserPoolId=POOL, Username=email); return True
+              except IDP.exceptions.UserNotFoundException:
+                  return False
+
+          def request(b):
+              email = str(b.get("email") or "").strip().lower()
+              name = clean(b.get("name"), 80)
+              if not EMAIL.match(email) or not name:
+                  return r(400, {"error": "Use your work email and your name."})
+              ok = r(200, {"ok": True})        # same answer whatever happens next
+              if exists(email): return ok
+              old = T.get_item(Key={"email": email}).get("Item")
+              if old and old.get("status") == "pending": return ok
+              if len(pending()) >= MAX_PENDING: return ok
+              now = int(time.time())
+              T.put_item(Item={"email": email, "name": name, "note": clean(b.get("note"), 300),
+                               "status": "pending", "created": now, "expires": now + WEEK})
+              SNS.publish(TopicArn=os.environ["TOPIC"], Subject="Cert Prep access request",
+                          Message="Name: %s\nEmail: %s\nNote: %s\n\nReview it (sign in first): %s/?approve\n"
+                                  % (name, email, clean(b.get("note"), 300) or "-", SITE))
+              return ok
+
+          def decide(email, decision, sub):
+              it = T.get_item(Key={"email": email}).get("Item")
+              if not it or it.get("status") != "pending": return r(404, {"error": "No open request"})
+              if decision == "approve":
+                  try:
+                      IDP.admin_create_user(UserPoolId=POOL, Username=email, DesiredDeliveryMediums=["EMAIL"],
+                          UserAttributes=[{"Name": "email", "Value": email},
+                                          {"Name": "email_verified", "Value": "true"}])
+                  except IDP.exceptions.UsernameExistsException:
+                      pass
+              elif decision != "deny":
+                  return r(400, {"error": "decision must be approve or deny"})
+              T.update_item(Key={"email": email},
+                  UpdateExpression="SET #s=:s, decidedBy=:b, decidedAt=:t, expires=:x",
+                  ExpressionAttributeNames={"#s": "status"},
+                  ExpressionAttributeValues={":s": decision + "d" if decision == "approve" else "denied",
+                      ":b": sub, ":t": int(time.time()), ":x": int(time.time()) + 4 * WEEK})
+              return r(200, {"ok": True})
+
+          def handler(e, _ctx):
+              rk = e["routeKey"]
+              if rk == "POST /access-requests": return request(body(e))
+              c = e["requestContext"]["authorizer"]["jwt"]["claims"]
+              if c.get("token_use") != "access" or "admins" not in re.findall(r"[\w-]+", c.get("cognito:groups", "")):
+                  return r(403, {"error": "admins only"})
+              if rk == "GET /admin/access-requests":
+                  items = sorted(pending(), key=lambda i: int(i["created"]))
+                  return r(200, {"requests": [{"email": i["email"], "name": i["name"], "note": i.get("note", ""),
+                                               "created": int(i["created"])} for i in items]})
+              if rk == "POST /admin/access-requests":
+                  b = body(e)
+                  return decide(str(b.get("email", "")).lower(), b.get("decision"), c["sub"])
+              return r(404, {"error": "not found"})
+
+  AccessFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/certprep-access
+      RetentionInDays: 30
+
+  AccessIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref SyncApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt AccessFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  # The only route without a token: someone without an account asks for one.
+  RequestAccessRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: POST /access-requests
+      AuthorizationType: NONE
+      Target: !Sub integrations/${AccessIntegration}
+
+  ListRequestsRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: GET /admin/access-requests
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${AccessIntegration}
+
+  DecideRequestRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: POST /admin/access-requests
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${AccessIntegration}
+
+  AccessInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref AccessFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${SyncApi}/*
+
+  # ---------- study mascot (Bedrock tutor) ----------
+  # Code lives in backend/mascot/ (too big for an inline ZipFile); deploy with
+  # `aws cloudformation package` first, see HOSTING.md.
+  MascotTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: certprep-mascot
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+  MascotFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: mascot
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem]
+                Resource: !GetAtt MascotTable.Arn
+              # Cross-region inference profile: needs the profile plus the model in every region it routes to.
+              - Effect: Allow
+                Action: [bedrock:InvokeModel]
+                Resource:
+                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${MascotModelId}
+                  - !Sub
+                    - arn:aws:bedrock:*::foundation-model/${Model}
+                    - Model: !Select [1, !Split ["us.", !Ref MascotModelId]]
+  MascotFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: certprep-mascot
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt MascotFunctionRole.Arn
+      Timeout: 60
+      MemorySize: 256
+      Environment:
+        Variables:
+          TABLE: !Ref MascotTable
+          MODEL_ID: !Ref MascotModelId
+          DAILY_CAP: !Ref MascotDailyCap
+      Code: ./mascot/
+  MascotFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/certprep-mascot
+      RetentionInDays: 30
+  MascotIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref SyncApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt MascotFunction.Arn
+      PayloadFormatVersion: "2.0"
+      TimeoutInMillis: 30000
+  MascotGetRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: GET /mascot
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${MascotIntegration}
+  MascotPutRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: PUT /mascot
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${MascotIntegration}
+  MascotDeleteRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: DELETE /mascot
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${MascotIntegration}
+  MascotChatRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref SyncApi
+      RouteKey: POST /mascot/chat
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${MascotIntegration}
+  MascotInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref MascotFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${SyncApi}/*
+Outputs:
+  UserPoolId: { Value: !Ref UserPool }
+  UserPoolClientId: { Value: !Ref UserPoolClient }
+  ApiUrl: { Value: !Sub "https://${SyncApi}.execute-api.${AWS::Region}.amazonaws.com" }

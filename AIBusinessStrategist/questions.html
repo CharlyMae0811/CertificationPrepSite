@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questions — AWS AI Business Strategist</title>
+<!-- Storage bridge: shares quiz progress across pages in every browser,
+     including Firefox on local files (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--paper);
+  min-height: 100vh; padding: 32px 20px;
+  display: flex; flex-direction: column; align-items: center; color: var(--ink);
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  width: 800px; max-width: 94vw; margin-bottom: 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+h1 {
+  font-family: 'Fraunces', serif; font-weight: 300; font-size: 26pt;
+  letter-spacing: -0.5px; color: var(--ink);
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.page-sub {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.controls {
+  width: 100%; max-width: 860px;
+  text-align: center; margin-bottom: 20px; position: sticky; top: 0; z-index: 10; padding: 10px 0;
+  background: var(--paper); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+}
+.controls select, .controls input[type="text"] {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500; color: var(--ink);
+  letter-spacing: 0.5px;
+  padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+}
+.controls select { cursor: pointer; text-transform: uppercase; }
+.controls select:hover, .controls input[type="text"]:hover { border-color: var(--accent); }
+.controls input[type="text"] { width: 180px; }
+.controls input[type="text"]:focus { outline: none; border-color: var(--accent); }
+.ctrl-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+}
+.ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ctrl-btn.on { color: var(--accent); border-color: var(--accent); background: rgba(199,91,18,0.06); }
+.count {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted); white-space: nowrap;
+}
+
+.cards { width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 16px; }
+.qcard {
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  padding: 20px 22px; box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.q-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 14px; }
+.q-num {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  color: var(--accent); white-space: nowrap;
+}
+.q-text { font-size: 10.5pt; font-weight: 600; line-height: 1.55; }
+.opts { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.opt {
+  font-size: 9.5pt; line-height: 1.5; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff;
+}
+.opt.correct {
+  background: rgba(61,122,74,0.08); border-color: rgba(61,122,74,0.35);
+  color: #3d7a4a; font-weight: 600;
+}
+.order-pos {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  color: #3d7a4a; background: rgba(61,122,74,0.12);
+  padding: 1px 6px; border-radius: 3px; margin-right: 8px; white-space: nowrap;
+}
+.explanation { font-size: 9pt; line-height: 1.6; color: var(--muted); margin-bottom: 12px; }
+.explanation .why { font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  font-family: 'JetBrains Mono', monospace; font-size: 7pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 2px 7px; border-radius: 3px;
+  color: var(--muted); background: rgba(138,130,117,0.10); border: 1px solid var(--line);
+}
+.chip.src-aws { color: #3d7a4a; background: rgba(61,122,74,0.10); border-color: rgba(61,122,74,0.3); }
+.chip.src-udemy { color: #4a6a8a; background: rgba(74,106,138,0.10); border-color: rgba(74,106,138,0.3); }
+.chip.src-github { color: #6b4a8a; background: rgba(107,74,138,0.10); border-color: rgba(107,74,138,0.3); }
+.chip.src-ai { color: var(--accent); background: rgba(199,91,18,0.08); border-color: rgba(199,91,18,0.3); }
+
+/* Hide-answers mode: strip highlighting + explanations until a card is clicked */
+body.hide-answers .qcard:not(.revealed) { cursor: pointer; }
+body.hide-answers .qcard:not(.revealed):hover { border-color: var(--accent); }
+body.hide-answers .qcard:not(.revealed) .opt.correct {
+  background: #fff; border-color: var(--line); color: var(--ink); font-weight: 400;
+}
+body.hide-answers .qcard:not(.revealed) .explanation,
+body.hide-answers .qcard:not(.revealed) .order-pos { display: none; }
+
+.empty-state { text-align: center; color: var(--muted); padding: 40px; font-size: 11pt; }
+</style>
+</head>
+<body>
+
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AWSSolutionsArchitect/index.html" class="nav-link" style="color:var(--muted);">Solutions Architect</a>
+    <a href="../AIPractitioner/index.html" class="nav-link" style="color:var(--muted);">AI Practitioner</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="overview.html" class="nav-link">Overview</a>
+    <a href="cheatsheet.html" class="nav-link">Cheat Sheet</a>
+    <a href="flashcards.html" class="nav-link">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link active">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
+  </div>
+</nav>
+
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> AIB-C01</span>
+  <span>maedler</span>
+</div>
+
+<h1 style="margin-bottom:4px;">Ques<em>tions</em></h1>
+<p class="page-sub" style="margin-bottom:20px;">Full question bank &mdash; Quiz Me and Mock Exam draw from these</p>
+
+<div class="controls">
+  <select id="filterSection" data-noun="topics" onchange="renderQuestions()">
+    <option value="all">All Sections</option>
+  </select>
+  <select id="filterDomain" data-noun="domains" onchange="renderQuestions()">
+    <option value="all">All Domains</option>
+  </select>
+  <select id="filterType" data-noun="types" onchange="renderQuestions()">
+    <option value="all">All Types</option>
+    <option value="signal">Exam Signals</option>
+    <option value="mc">Multiple Choice</option>
+    <option value="multi">Multi-Select</option>
+    <option value="order">Drag &amp; Drop</option>
+  </select>
+  <select id="filterSource" onchange="renderQuestions()">
+    <option value="all">All Sources</option>
+    <option value="aws">AWS Practice</option>
+    <option value="ai">AI Generated</option>
+  </select>
+  <input type="text" id="searchBox" placeholder="Search questions..." oninput="scheduleRender()">
+  <button class="ctrl-btn" id="hideAnswersBtn" onclick="toggleAnswers()">Hide Answers</button>
+  <span class="count" id="countLabel"></span>
+</div>
+
+<div class="cards" id="cards"></div>
+
+<script src="multi-select.js"></script>
+<script src="quiz-data.js"></script>
+<script>
+const SECTION_LABELS = {
+  s1:"1. AWS AI Services", s2:"2. Frameworks & Governance", s3:"3. Pricing & Cost",
+  a:"A. AI Fundamentals", b:"B. Strategy & Value", c:"C. Governance & Risk", d:"D. Readiness & Change"
+};
+const DOMAIN_LABELS = {d1:"D1: AI Fundamentals", d2:"D2: Strategy & Value", d3:"D3: Governance", d4:"D4: Transformation"};
+
+const TYPE_LABELS = { signal: "Exam Signal", order: "Drag & Drop", multi: "Multi-Select", mc: "Multiple Choice" };
+const SOURCE_LABELS = { aws: "AWS Practice", udemy: "Udemy", github: "GitHub", ai: "AI Generated" };
+
+let answersHidden = false;
+let renderTimer = null;
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function qType(q) {
+  if (typeof q.q === 'string' && q.q.startsWith('Exam signal:')) return 'signal';
+  if (q.type === 'order') return 'order';
+  if (q.type === 'multi') return 'multi';
+  return 'mc';
+}
+
+function qSource(q) {
+  if (q.source === 'aws') return 'aws';
+  if (q.source === 'udemy') return 'udemy';
+  if (q.source === 'github') return 'github';
+  return 'ai';
+}
+
+function populateFilters() {
+  const secSel = document.getElementById('filterSection');
+  let html = '<option value="all">All Sections</option>';
+  Object.entries(SECTION_LABELS).forEach(([key, label]) => {
+    html += '<option value="' + esc(key) + '">' + esc(label) + '</option>';
+  });
+  secSel.innerHTML = html;
+
+  const domSel = document.getElementById('filterDomain');
+  html = '<option value="all">All Domains</option>';
+  Object.entries(DOMAIN_LABELS).forEach(([key, label]) => {
+    html += '<option value="' + esc(key) + '">' + esc(label) + '</option>';
+  });
+  domSel.innerHTML = html;
+}
+
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(renderQuestions, 150);
+}
+
+function matchesFilters(q, fSection, fDomain, fType, fSource, search) {
+  // topic / domain / type are checkbox lists (multi-select.js): any combination
+  if (!MultiSelect.allows('filterSection', q.section)) return false;
+  if (!MultiSelect.allows('filterDomain', q.domain)) return false;
+  if (!MultiSelect.allows('filterType', qType(q))) return false;
+  if (fSource !== 'all' && qSource(q) !== fSource) return false;
+  if (search) {
+    const hay = (q.q + ' ' + (q.options || []).join(' ') + ' ' + (q.related || '')).toLowerCase();
+    if (!hay.includes(search)) return false;
+  }
+  return true;
+}
+
+function renderOption(q, optIdx) {
+  const text = esc(q.options[optIdx]);
+  if (q.type === 'order') {
+    const slot = q.correct.indexOf(optIdx);
+    let posLabel;
+    if (slot === -1) {
+      return '<li class="opt">' + text + '</li>';
+    }
+    posLabel = (q.orderLabels && q.orderLabels[slot]) ? q.orderLabels[slot] : (slot + 1) + '.';
+    return '<li class="opt correct"><span class="order-pos">' + esc(posLabel) + '</span>' + text + '</li>';
+  }
+  const correctIdxs = Array.isArray(q.correct) ? q.correct : [q.correct];
+  const isCorrect = correctIdxs.indexOf(optIdx) !== -1;
+  return '<li class="opt' + (isCorrect ? ' correct' : '') + '">' + text + '</li>';
+}
+
+function renderQuestions() {
+  const fSection = document.getElementById('filterSection').value;
+  const fDomain = document.getElementById('filterDomain').value;
+  const fType = document.getElementById('filterType').value;
+  const fSource = document.getElementById('filterSource').value;
+  const search = document.getElementById('searchBox').value.trim().toLowerCase();
+
+  const total = quizQuestions.length;
+  let shown = 0;
+  let html = '';
+
+  quizQuestions.forEach((q, i) => {
+    if (!matchesFilters(q, fSection, fDomain, fType, fSource, search)) return;
+    shown++;
+
+    let optsHtml = '';
+    (q.options || []).forEach((_, oi) => { optsHtml += renderOption(q, oi); });
+
+    const type = qType(q);
+    const source = qSource(q);
+    let chips = '';
+    if (SECTION_LABELS[q.section]) chips += '<span class="chip">' + esc(SECTION_LABELS[q.section]) + '</span>';
+    if (DOMAIN_LABELS[q.domain]) chips += '<span class="chip">' + esc(DOMAIN_LABELS[q.domain]) + '</span>';
+    chips += '<span class="chip">' + esc(TYPE_LABELS[type]) + '</span>';
+    chips += '<span class="chip src-' + source + '">' + esc(SOURCE_LABELS[source]) + '</span>';
+
+    html += '<div class="qcard" onclick="revealCard(this)">'
+      + '<div class="q-head"><span class="q-num">Q' + (i + 1) + '</span><span class="q-text">' + esc(q.q) + '</span></div>'
+      + '<ul class="opts">' + optsHtml + '</ul>'
+      + (q.explanation ? '<p class="explanation"><span class="why">Why:</span> ' + esc(q.explanation) + '</p>' : '')
+      + '<div class="chips">' + chips + '</div>'
+      + '</div>';
+  });
+
+  document.getElementById('cards').innerHTML =
+    shown > 0 ? html : '<div class="empty-state">No questions match the current filters.</div>';
+  document.getElementById('countLabel').textContent = 'Showing ' + shown + ' of ' + total + ' questions';
+}
+
+function revealCard(card) {
+  if (answersHidden) card.classList.add('revealed');
+}
+
+function toggleAnswers() {
+  answersHidden = !answersHidden;
+  document.body.classList.toggle('hide-answers', answersHidden);
+  document.querySelectorAll('.qcard.revealed').forEach(c => c.classList.remove('revealed'));
+  const btn = document.getElementById('hideAnswersBtn');
+  btn.textContent = answersHidden ? 'Show Answers' : 'Hide Answers';
+  btn.classList.toggle('on', answersHidden);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  populateFilters();
+  ['filterSection', 'filterDomain', 'filterType'].forEach(id => MultiSelect.enhance(id, renderQuestions));
+  renderQuestions();
+});
+</script>
+
+</body>
+</html>

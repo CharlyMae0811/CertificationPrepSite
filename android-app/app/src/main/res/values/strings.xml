@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cert Prep</string>
+    <string name="ring_desc">Progress ring for one certification</string>
+    <string name="widget_desc">Boxy and your daily study streak</string>
+</resources>

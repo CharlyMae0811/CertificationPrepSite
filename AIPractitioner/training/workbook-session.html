@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session Sheets — AWS AI Practitioner Team Training</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@page { size: A4; margin: 9mm 11mm; }
+* { margin:0; padding:0; box-sizing:border-box; }
+:root { --ink:#16130f; --paper:#f4f1ea; --line:#d8d2c4; --accent:#c75b12; --muted:#8a8275; --writeline:#b9b2a2; }
+body { font-family:'Inter',sans-serif; font-size:9pt; line-height:1.4; color:var(--ink); background:var(--paper); counter-reset:pg; }
+.sheet { background:white; max-width:210mm; min-height:277mm; margin:24px auto; padding:12mm 13mm; box-shadow:0 2px 18px rgba(22,19,15,.09); position:relative; display:flex; flex-direction:column; counter-increment:pg; }
+.print-hint { max-width:210mm; margin:20px auto 0; font-family:'JetBrains Mono',monospace; font-size:8pt; letter-spacing:1px; text-transform:uppercase; color:var(--muted); text-align:center; border:1px dashed var(--line); border-radius:8px; padding:8px; }
+@media print {
+  body { background:white; }
+  .print-hint { display:none; }
+  .sheet { box-shadow:none; margin:0; padding:0; max-width:none; min-height:0; page-break-after:always; }
+  .sheet:last-child { page-break-after:auto; }
+}
+.sheet-foot { margin-top:auto; padding-top:6px; display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:7pt; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+.sheet-foot span:first-child { flex:1; } .sheet-foot span:nth-child(2) { flex:1; text-align:center; }
+.sheet-foot::after { content:"p. " counter(pg); }
+
+h1 { font-family:'Fraunces',serif; font-weight:300; letter-spacing:-.5px; }
+h1 em, .mod-title em { font-style:italic; font-weight:600; color:var(--accent); }
+.kicker { font-family:'JetBrains Mono',monospace; font-size:7.5pt; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+
+.mod-head { display:flex; align-items:baseline; gap:12px; border-bottom:2.5px solid var(--ink); padding-bottom:5px; margin-bottom:4px; }
+.mod-no { font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:26pt; color:var(--accent); line-height:1; }
+.mod-title { font-family:'Fraunces',serif; font-size:18pt; font-weight:300; }
+.mod-head .full { margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:6.5pt; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+.mod-goals { font-size:8.5pt; color:#4a453b; margin:3px 0 6px; }
+.mod-goals b { font-family:'JetBrains Mono',monospace; font-size:7pt; text-transform:uppercase; letter-spacing:1px; color:var(--accent); font-weight:500; margin-right:5px; }
+.scene { font-size:8.2pt; color:#6b6456; font-style:italic; margin:0 0 5px; }
+
+h3.teach { font-family:'JetBrains Mono',monospace; font-size:8pt; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); border-top:2px solid var(--accent); padding-top:4px; margin:9px 0 4px; display:flex; justify-content:space-between; align-items:baseline; }
+h3.teach small { font-size:6.5pt; letter-spacing:.5px; color:var(--muted); font-weight:400; text-transform:none; }
+p.body { margin-bottom:4px; color:#2b2620; }
+
+table.tbl { width:100%; border-collapse:collapse; font-size:8.5pt; margin:3px 0 6px; }
+table.tbl th { font-family:'JetBrains Mono',monospace; font-size:7pt; font-weight:500; text-transform:uppercase; letter-spacing:1px; color:var(--muted); text-align:left; padding:3px 6px 3px 0; border-bottom:1.5px solid var(--ink); }
+table.tbl th:last-child { color:var(--accent); }
+table.tbl td { padding:3px 6px 3px 0; border-bottom:1px dotted var(--line); vertical-align:top; height:24px; }
+table.tbl td.fill { border-bottom:1px solid var(--writeline); }
+table.tbl td b { font-weight:600; } table.tbl td i { color:#6b6456; }
+table.tbl.tight td { height:20px; }
+
+/* exercise boxes: listen-along (dashed) vs. pause (solid, black label) */
+.ex { border:1.5px dashed var(--ink); border-radius:9px; padding:8px 11px; margin:7px 0; break-inside:avoid; }
+.ex.pause { border-style:solid; background:#fffdf7; }
+.ex-head { display:flex; align-items:baseline; gap:8px; margin-bottom:5px; }
+.ex-no { font-family:'JetBrains Mono',monospace; font-size:7.5pt; font-weight:500; letter-spacing:1px; text-transform:uppercase; color:var(--ink); border:1.5px solid var(--ink); border-radius:999px; padding:1px 9px; white-space:nowrap; }
+.pause .ex-no { color:white; background:var(--ink); }
+.ex-title { font-family:'Fraunces',serif; font-size:11.5pt; font-weight:600; }
+.ex-hint { font-size:8pt; font-style:italic; color:var(--muted); margin-left:auto; text-align:right; }
+.pause .ex-hint::before { content:'\25B6 pause \00b7 '; font-style:normal; font-family:'JetBrains Mono',monospace; font-size:7pt; color:var(--accent); letter-spacing:1px; text-transform:uppercase; }
+.legend { font-size:8.2pt; color:#4a453b; margin-bottom:5px; }
+.legend b { font-family:'JetBrains Mono',monospace; font-size:7.5pt; color:var(--accent); font-weight:500; }
+.keylg { font-style:normal; font-family:"JetBrains Mono",monospace; font-size:6.8pt; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); display:flex; gap:5px; align-items:center; }
+.keylg i { display:inline-block; width:14px; height:10px; border-radius:2px; border:1px solid var(--ink); background:white; margin-left:4px; }
+
+.blank { display:inline-block; min-width:100px; border-bottom:1.5px solid var(--ink); margin:0 3px; position:relative; height:1.1em; vertical-align:bottom; }
+.blank.sm { min-width:64px; }
+.blank .idx { position:absolute; right:-2px; top:-.55em; font-family:'JetBrains Mono',monospace; font-size:6.5pt; color:var(--accent); }
+.cloze { font-size:9pt; line-height:1.95; }
+.wordbank { margin-top:6px; padding-top:5px; border-top:1px dotted var(--line); display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.wordbank .wb-label { font-family:'JetBrains Mono',monospace; font-size:6.5pt; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-right:3px; }
+.wordbank span { font-family:'JetBrains Mono',monospace; font-size:8pt; border:1px solid var(--line); border-radius:999px; padding:0 8px; }
+
+.match { width:100%; border-collapse:collapse; font-size:8.8pt; }
+.match td { padding:3px 5px 3px 0; border-bottom:1px dotted var(--line); vertical-align:top; }
+.match .writebox { display:inline-block; width:32px; height:19px; border:1.5px solid var(--ink); border-radius:5px; vertical-align:middle; }
+.match .opts-cell { white-space:nowrap; width:40px; }
+
+.items { display:flex; flex-wrap:wrap; gap:4px; margin:3px 0 5px; }
+.items span { font-size:8pt; border:1px solid var(--line); border-radius:999px; padding:1px 8px; background:white; }
+.items span b { font-family:'JetBrains Mono',monospace; font-size:7pt; color:var(--accent); margin-right:3px; font-weight:500; }
+.bins { display:grid; gap:8px; margin-top:6px; } .bins.b3 { grid-template-columns:1fr 1fr 1fr; }
+.bin { border:1.5px solid var(--ink); border-radius:8px; min-height:60px; padding:5px 8px; }
+.bin .bl { font-family:'JetBrains Mono',monospace; font-size:7pt; letter-spacing:1px; text-transform:uppercase; color:var(--accent); border-bottom:1px dotted var(--line); padding-bottom:2px; margin-bottom:3px; }
+
+.path { display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:8px; }
+.path.nowrap { flex-wrap:nowrap; }
+.path .pstep { flex:1 1 0; min-width:60px; border:1.5px solid var(--ink); border-radius:7px; height:36px; position:relative; }
+.path .pstep::before { content:attr(data-n); position:absolute; top:-8px; left:6px; font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:9.5pt; color:var(--accent); background:white; padding:0 3px; }
+.path .parrow { color:var(--muted); font-size:10pt; }
+/* numbered stage lines, read down then across (0-4, 5-9) */
+.stages2 { display:grid; grid-template-columns:1fr 1fr; column-gap:22px; row-gap:2px; margin-top:4px; }
+.stages2 .st { display:flex; gap:8px; align-items:flex-end; height:26px; }
+.stages2 .st b { font-family:"Fraunces",serif; font-style:italic; font-weight:600; color:var(--accent); font-size:11pt; min-width:14px; }
+.stages2 .st .wl { flex:1; border-bottom:1px solid var(--ink); height:22px; }
+
+.drawbox { border:1.5px dashed var(--ink); border-radius:8px; min-height:80px; position:relative; margin-top:4px; background:linear-gradient(#ece7dc 1px,transparent 1px) 0 0/100% 18px, linear-gradient(90deg,#ece7dc 1px,transparent 1px) 0 0/18px 100%; }
+.drawbox .dl { position:absolute; top:4px; left:7px; font-family:'JetBrains Mono',monospace; font-size:6.5pt; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+
+.cm { display:grid; grid-template-columns:80px 1fr 1fr; gap:4px; max-width:330px; margin:6px 0; font-size:8pt; }
+.cm .cmh { font-family:'JetBrains Mono',monospace; font-size:6.5pt; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); text-align:center; align-self:end; padding-bottom:2px; }
+.cm .cmr { font-family:'JetBrains Mono',monospace; font-size:6.5pt; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); align-self:center; text-align:right; padding-right:4px; }
+.cm .cmc { border:1.5px solid var(--ink); border-radius:6px; height:46px; position:relative; }
+.cm .cmc span { position:absolute; bottom:2px; left:0; right:0; text-align:center; font-family:'JetBrains Mono',monospace; font-size:6.5pt; color:var(--muted); }
+.calc { display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; }
+.calc .c1 { flex:1 1 120px; font-size:8.5pt; }
+.calc .c1 b { display:block; font-family:'JetBrains Mono',monospace; font-size:7pt; letter-spacing:1px; text-transform:uppercase; color:var(--accent); font-weight:500; }
+.calc .c1 .eq { border-bottom:1px solid var(--writeline); height:20px; margin-top:3px; }
+
+.dial { position:relative; height:32px; margin:12px 8px 4px; }
+.dial .track { position:absolute; top:13px; left:0; right:0; height:3px; background:var(--ink); }
+.dial .tick { position:absolute; top:7px; width:1.5px; height:15px; background:var(--ink); }
+.dial .tl { position:absolute; top:24px; transform:translateX(-50%); font-family:'JetBrains Mono',monospace; font-size:6.5pt; color:var(--muted); white-space:nowrap; }
+/* shade-the-matrix: one mini 2x2 per metric */
+.shade { display:flex; gap:10px; justify-content:space-between; }
+.shade .sm { flex:1; text-align:center; font-size:7.5pt; }
+.shade .sm b { display:block; font-family:"JetBrains Mono",monospace; font-size:7pt; letter-spacing:1px; text-transform:uppercase; color:var(--accent); margin-bottom:3px; font-weight:500; }
+.shade .g { display:grid; grid-template-columns:1fr 1fr; width:72px; margin:0 auto 3px; }
+.shade .g div { border:1.5px solid var(--ink); height:24px; }
+.shade .g div:nth-child(2), .shade .g div:nth-child(4) { border-left:none; } .shade .g div:nth-child(3), .shade .g div:nth-child(4) { border-top:none; }
+.shade .f { font-family:"JetBrains Mono",monospace; font-size:7pt; color:#4a453b; white-space:nowrap; }
+.shade .eq { border-bottom:1px solid var(--writeline); height:20px; margin:2px 4px 0; }
+
+.notes3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:5px; }
+.notes4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:5px; }
+.note-sq { border:1.5px solid var(--ink); border-radius:3px; min-height:64px; padding:5px 7px; background:#fbf6e4; box-shadow:2px 2px 0 var(--line); font-size:8pt; }
+.note-sq .nl { font-family:'JetBrains Mono',monospace; font-size:6.5pt; letter-spacing:1px; text-transform:uppercase; color:var(--accent); display:block; }
+
+.jot { display:flex; gap:8px; align-items:flex-end; margin:2px 0 6px; flex-wrap:wrap; }
+.jot span { font-family:'JetBrains Mono',monospace; font-size:6.5pt; letter-spacing:1px; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+.jot .wl { flex:1 1 100%; border-bottom:1px solid var(--writeline); height:19px; }
+.jot span + .wl { flex:1; }
+.writelines .wl { border-bottom:1px solid var(--writeline); height:21px; }
+
+.rings { display:flex; gap:14px; align-items:center; margin:3px 0; }
+.rings svg { flex-shrink:0; }
+.ring-labels { flex:1; }
+.ring-labels .rl { display:flex; align-items:baseline; gap:6px; padding:2px 0; }
+.ring-labels .rl b { font-family:'Fraunces',serif; font-style:italic; font-size:10.5pt; color:var(--accent); min-width:16px; }
+.lines { display:grid; grid-template-columns:1fr 60px 1fr; gap:4px 0; margin-top:5px; font-size:8.5pt; }
+.lines .l, .lines .r { padding:3px 7px; border:1.5px solid var(--ink); border-radius:6px; position:relative; }
+.lines .l::after, .lines .r::before { content:''; position:absolute; top:50%; width:7px; height:7px; border-radius:50%; background:var(--accent); transform:translateY(-50%); }
+.lines .l::after { right:-4px; } .lines .r::before { left:-4px; }
+
+/* end-of-module block */
+.eqstrip { display:flex; flex-wrap:wrap; align-items:center; gap:6px 9px; border:1.5px solid var(--ink); border-radius:9px; padding:6px 10px; margin:8px 0 6px; background:#faf8f3; }
+.eqstrip .es-l { font-family:'JetBrains Mono',monospace; font-size:7.5pt; letter-spacing:1px; text-transform:uppercase; color:var(--accent); line-height:1.2; margin-right:4px; }
+.eqstrip .es-l small { font-size:6.2pt; color:var(--muted); letter-spacing:.5px; }
+.eqstrip .es-q { display:inline-flex; align-items:center; gap:3px; }
+.eqstrip .es-q b { font-family:'Fraunces',serif; font-style:italic; font-weight:600; color:var(--accent); font-size:10pt; }
+.eqstrip .es-q i { display:inline-block; width:28px; height:22px; border:1.5px solid var(--ink); border-radius:5px; background:white; }
+.eqstrip .es-note { margin-left:auto; font-size:7.5pt; color:var(--muted); font-style:italic; }
+/* recap spans the full page width; "three things" and the confidence rating share the row below */
+.wrapup { display:block; margin-top:6px; }
+.wrapup > div + div { display:grid; grid-template-columns:1fr auto; gap:0 16px; align-items:end; margin-top:8px; }
+.wrapup > div + div > h3 { grid-column:1 / -1; }
+.wrapup .confidence { margin-top:0; }
+.recap-grid { display:grid; grid-template-columns:1fr 1fr; column-gap:24px; row-gap:1px; }
+.recap-row { display:flex; gap:8px; align-items:baseline; padding:6px 0 2px; border-bottom:1px solid var(--writeline); }
+.recap-row b { font-size:8.3pt; font-weight:600; white-space:nowrap; }
+.remember .wl { display:flex; gap:8px; align-items:flex-end; border-bottom:1px solid var(--writeline); height:23px; }
+.remember .wl b { font-family:'Fraunces',serif; font-style:italic; color:var(--accent); font-size:11pt; }
+.confidence { display:flex; align-items:center; gap:10px; margin-top:8px; border:1.5px solid var(--ink); border-radius:9px; padding:5px 10px; }
+.confidence .c-label { font-family:'JetBrains Mono',monospace; font-size:7pt; letter-spacing:1px; text-transform:uppercase; line-height:1.2; }
+.confidence .dots { display:flex; gap:11px; align-items:center; margin-left:auto; }
+.confidence .dot { text-align:center; }
+.confidence .dot .circle { width:17px; height:17px; border:1.5px solid var(--ink); border-radius:50%; margin:0 auto 2px; }
+.confidence .dot .cap { font-family:'JetBrains Mono',monospace; font-size:6pt; text-transform:uppercase; letter-spacing:.3px; color:var(--muted); }
+.doodle { border:1.5px dashed var(--ink); border-radius:8px; min-height:50px; position:relative; margin-top:8px; }
+.doodle .dl { position:absolute; top:4px; left:7px; font-family:'JetBrains Mono',monospace; font-size:6.5pt; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+
+/* cheat sheet grid */
+.byo-grid { display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:16px; row-gap:1px; align-content:start; }
+.byo-cat { font-family:'JetBrains Mono',monospace; font-size:7pt; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--hue,var(--accent)); border-top:2px solid var(--hue,var(--accent)); padding-top:3px; margin-top:6px; }
+.byo-col .byo-cat:first-child { margin-top:0; }
+.byo-row { display:flex; gap:6px; align-items:baseline; padding:8px 0 1px; border-bottom:1px solid var(--writeline); height:28px; }
+.byo-row b { font-size:8.2pt; font-weight:600; white-space:nowrap; }
+.hue1 { --hue:#c75b12; } .hue2 { --hue:#7a7a3d; } .hue3 { --hue:#4a6a8a; } .hue4 { --hue:#8a4a6a; } .hue5 { --hue:#3d7a4a; } .hue6 { --hue:#b08d2a; } .hue7 { --hue:#557a7a; }
+
+/* cover */
+.cover { justify-content:center; text-align:center; }
+.cover h1 { font-size:32pt; margin:8px 0 4px; }
+.cover .cast { display:flex; justify-content:center; margin:4px 0 0; } .cover .cast svg { height:110px; }
+.cover .rule { width:60px; border-top:2.5px solid var(--accent); margin:14px auto; }
+.cover .belongs .blank { min-width:220px; }
+.howto { max-width:160mm; margin:10px auto 0; text-align:left; font-size:9pt; }
+.howto .row { display:flex; gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px dotted var(--line); }
+.howto .row .tag { flex:0 0 112px; font-family:'JetBrains Mono',monospace; font-size:7pt; letter-spacing:1px; text-transform:uppercase; color:var(--accent); }
+.trail { display:flex; justify-content:center; gap:12px; margin:14px auto 0; }
+.trail .tb { text-align:center; font-family:'JetBrains Mono',monospace; font-size:6.3pt; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+.trail .tb .c { width:28px; height:28px; border:1.5px solid var(--ink); border-radius:50%; margin:0 auto 3px; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-style:italic; font-size:10.5pt; color:var(--accent); }
+.bingo { display:grid; grid-template-columns:repeat(4,1fr); border:1.5px solid var(--ink); border-radius:8px; overflow:hidden; margin:6px auto 0; max-width:150mm; }
+.bingo div { border:.5px solid var(--line); min-height:34px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:8.3pt; padding:3px 5px; }
+.bingo div.free { font-family:'Fraunces',serif; font-style:italic; color:var(--accent); }
+.pause-box { background:var(--paper); border-radius:9px; padding:7px 12px; margin:10px 0 0; font-size:8.5pt; color:#4a453b; text-align:left; }
+.pause-box b { font-family:'JetBrains Mono',monospace; font-size:7pt; text-transform:uppercase; letter-spacing:1px; color:var(--accent); font-weight:500; }
+</style>
+</head>
+<body>
+
+<div class="print-hint">Session edition &middot; Print (Cmd+P) &rarr; A4, double-sided &middot; the full workbook with Part 2, field guide and answer key is workbook.html</div>
+
+<!-- ============================================================ COVER -->
+<div class="sheet cover">
+  <div class="kicker">AWS Certified AI Practitioner &middot; AIF-C01</div>
+  <h1>The AI Practitioner<br><em>Session Sheets</em></h1>
+  <div class="kicker">Team Training &middot; the short version for today</div>
+  <div class="cast"><svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg" role="img"><g transform="translate(10 14) scale(0.92)"><path d="M35 42 C35 12 85 12 85 42 L85 62 C82 67 76 66 76 60 L76 44 L44 44 L44 60 C44 66 38 67 35 62 Z" fill="#a0522d"/><rect x="55" y="56" width="10" height="10" fill="#e9bfa3"/><circle cx="60" cy="40" r="22" fill="#e9bfa3"/><path d="M37 40 A23 23 0 0 1 83 40 C 81 31, 72 27, 62 27 C 52 27, 42 29, 37 40 Z" fill="#a0522d"/><circle cx="52" cy="41" r="2.2" fill="#16130f"/><circle cx="68" cy="41" r="2.2" fill="#16130f"/><path d="M47 33 Q51.5 30 56 33 M64 33 Q68.5 30 73 33" stroke="#16130f" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M52 48 Q60 57 68 48" stroke="#16130f" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="36" y="64" width="48" height="62" rx="14" fill="#557a7a"/><path d="M42 64 Q60 80 78 64 L78 72 Q60 90 42 72 Z" fill="#c75b12"/><rect x="43" y="122" width="13" height="42" rx="4" fill="#3a3330"/><rect x="64" y="122" width="13" height="42" rx="4" fill="#3a3330"/><ellipse cx="49" cy="165" rx="9" ry="4" fill="#16130f"/><ellipse cx="71" cy="165" rx="9" ry="4" fill="#16130f"/><path d="M41 72 L34 112" stroke="#557a7a" stroke-width="10" stroke-linecap="round"/><circle cx="34" cy="112" r="5.5" fill="#e9bfa3"/><path d="M79 72 L86 112" stroke="#557a7a" stroke-width="10" stroke-linecap="round"/><circle cx="86" cy="112" r="5.5" fill="#e9bfa3"/></g><g transform="translate(205.4 14) scale(-0.92 0.92)"><rect x="55" y="56" width="10" height="10" fill="#d9a989"/><circle cx="60" cy="40" r="22" fill="#d9a989"/><path d="M37 40 A23 23 0 0 1 83 40 C 80 27, 40 27, 37 40 Z" fill="#4a3a2e"/><path d="M41 46 C43 65 77 65 79 46 C72 57 48 57 41 46 Z" fill="#4a3a2e"/><circle cx="52" cy="41" r="2.2" fill="#16130f"/><circle cx="68" cy="41" r="2.2" fill="#16130f"/><path d="M47 33 Q51.5 30 56 33 M64 33 Q68.5 30 73 33" stroke="#16130f" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M52 48 Q60 57 68 48" stroke="#16130f" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="36" y="64" width="48" height="62" rx="14" fill="#7a7a3d"/><path d="M44 64 Q60 74 76 64" stroke="#5e5e2e" stroke-width="3" fill="none"/><path d="M56 70 L55 86 M64 70 L65 86" stroke="#5e5e2e" stroke-width="2"/><rect x="43" y="122" width="13" height="42" rx="4" fill="#3a3330"/><rect x="64" y="122" width="13" height="42" rx="4" fill="#3a3330"/><ellipse cx="49" cy="165" rx="9" ry="4" fill="#16130f"/><ellipse cx="71" cy="165" rx="9" ry="4" fill="#16130f"/><path d="M41 72 L34 112" stroke="#7a7a3d" stroke-width="10" stroke-linecap="round"/><circle cx="34" cy="112" r="5.5" fill="#d9a989"/><path d="M79 72 L110 60" stroke="#7a7a3d" stroke-width="10" stroke-linecap="round"/><circle cx="110" cy="60" r="5.5" fill="#d9a989"/></g><g transform="translate(160 20) scale(0.85)"><circle cx="60" cy="16" r="9" fill="#2a211c"/><rect x="55" y="56" width="10" height="10" fill="#b07a55"/><circle cx="60" cy="40" r="22" fill="#b07a55"/><path d="M37 40 A23 23 0 0 1 83 40 C 80 25, 40 25, 37 40 Z" fill="#2a211c"/><path d="M60 18 L60 27" stroke="#b07a55" stroke-width="1.2"/><circle cx="52" cy="41" r="2.2" fill="#16130f"/><circle cx="68" cy="41" r="2.2" fill="#16130f"/><path d="M47 33 L56 33 M64 33 L73 33" stroke="#16130f" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M54 51 L66 51" stroke="#16130f" stroke-width="1.8" stroke-linecap="round"/><rect x="36" y="64" width="48" height="62" rx="14" fill="#8a4a6a"/><path d="M50 64 L60 82 L70 64 Z" fill="#f4f1ea"/><path d="M36 64 L50 64 L58 100 L46 126 L36 126 Z" fill="rgba(0,0,0,.12)"/><rect x="43" y="122" width="13" height="42" rx="4" fill="#3a3330"/><rect x="64" y="122" width="13" height="42" rx="4" fill="#3a3330"/><ellipse cx="49" cy="165" rx="9" ry="4" fill="#16130f"/><ellipse cx="71" cy="165" rx="9" ry="4" fill="#16130f"/><rect x="18" y="80" width="28" height="36" rx="2" fill="#f4f1ea" stroke="#16130f" stroke-width="1.5"/><rect x="26" y="76" width="12" height="7" rx="2" fill="#16130f"/><path d="M23 92 L41 92 M23 99 L41 99 M23 106 L35 106" stroke="#8a8275" stroke-width="1.5"/><path d="M41 72 L40 98" stroke="#8a4a6a" stroke-width="10" stroke-linecap="round"/><circle cx="40" cy="98" r="5.5" fill="#b07a55"/><path d="M79 72 L86 112" stroke="#8a4a6a" stroke-width="10" stroke-linecap="round"/><circle cx="86" cy="112" r="5.5" fill="#b07a55"/></g></svg></div>
+  <div class="rule"></div>
+  <div class="howto">
+    <div class="row"><span class="tag">Dashed box</span><span><b>Listen and fill.</b> Nobody stops talking. The structure is on the page &mdash; you add the word, the service, the give-away phrase as the slide reveals it. Guess first, correct after.</span></div>
+    <div class="row"><span class="tag">&#9654; Pause box</span><span><b>We stop, you work.</b> One per module, two to three minutes, then we compare. Wrong guesses welcome: a corrected wrong guess sticks better than a copied right answer.</span></div>
+    <div class="row"><span class="tag">Exam check</span><span>Real exam-style questions on the slides. Write your letter in the strip <i>before</i> the reveal; tick or cross after.</span></div>
+    <div class="row"><span class="tag">Finish the page</span><span>Four minutes at the end of each module: recap grid (every term in five words or less), three things to remember, confidence rating. Anything at 3 or below is your revision list.</span></div>
+    <div class="row"><span class="tag">Afterwards</span><span>The <b>full workbook</b> (80 pages) has Part 2 for every module &mdash; the long exercises, the comics, every exam question in full, the field guide and the answer key. Start with your lowest-rated modules.</span></div>
+  </div>
+  <div class="belongs" style="margin-top:18px">These sheets belong to <span class="blank"></span></div>
+  <p class="kicker" style="margin-top:14px">Session bingo &middot; tick a word when someone other than the trainer uses it correctly</p>
+  <div class="bingo">
+    <div>overfitting</div><div>context window</div><div>Guardrails</div><div>recall</div>
+    <div>hallucination</div><div>least privilege</div><div>RAG</div><div>drift</div>
+    <div>Clarify</div><div>few-shot</div><div class="free">Nordkap</div><div>embedding</div>
+    <div>Scoping Matrix</div><div>temperature</div><div>CloudTrail</div><div>fine-tuning</div>
+  </div>
+  <div class="trail">
+    <div class="tb"><div class="c">A</div>services</div>
+    <div class="tb"><div class="c">1</div>learn</div>
+    <div class="tb"><div class="c">2</div>lifecycle</div>
+    <div class="tb"><div class="c">3</div>metrics</div>
+    <div class="tb"><div class="c">4</div>GenAI</div>
+    <div class="tb"><div class="c">5</div>FMs</div>
+    <div class="tb"><div class="c">6</div>responsible</div>
+    <div class="tb"><div class="c">7</div>security</div>
+  </div>
+  <div class="pause-box"><b>House rule</b> &nbsp;When the slide says write, everyone writes. Pen on paper beats reading along.</div>
+</div>
+
+<!-- ============================================================ CHAPTER A -->
+<div class="sheet">
+  <div class="mod-head">
+    <span class="mod-no">A</span>
+    <span class="mod-title">The service <em>landscape</em></span>
+    <span class="full">full workbook p. 3&ndash;5</span>
+  </div>
+  <div class="mod-goals"><b>You will be able to</b> say what every in-scope AWS service does in one line &middot; pick the right "box" (pre-built, Bedrock, SageMaker) for a scenario</div>
+  <div class="ex" style="margin-top:4px; flex:1">
+    <div class="ex-head"><span class="ex-no">Ex A.1</span><span class="ex-title">Your own cheat sheet</span><span class="ex-hint">stays open all day &mdash; a few words per service, as it comes up</span></div>
+    <p class="body" style="font-size:8.3pt">Every time a service gets attached to an idea, write your one-liner here &mdash; your words, not ours. A <b>?</b> in the margin marks the ones to look up tonight. Page 1: the AI and ML services. Page 2: the ones you already run &mdash; just their AI angle.</p>
+    <div class="byo-grid">
+      <div class="byo-col">
+        <div class="byo-cat hue1">GenAI platform</div>
+        <div class="byo-row"><b>Amazon Bedrock</b></div>
+        <div class="byo-row"><b>Bedrock Guardrails</b></div>
+        <div class="byo-row"><b>Bedrock Knowledge Bases</b></div>
+        <div class="byo-row"><b>Bedrock Agents</b></div>
+        <div class="byo-row"><b>Bedrock AgentCore</b></div>
+        <div class="byo-row"><b>Bedrock model evaluation</b></div>
+        <div class="byo-row"><b>Bedrock custom models</b></div>
+        <div class="byo-row"><b>Amazon Nova</b></div>
+        <div class="byo-row"><b>Titan Embeddings</b></div>
+        <div class="byo-row"><b>Amazon Q Business</b></div>
+        <div class="byo-row"><b>Amazon Q Developer</b></div>
+        <div class="byo-row"><b>PartyRock</b></div>
+        <div class="byo-cat hue5">Docs &amp; frameworks</div>
+        <div class="byo-row"><b>AI Service Cards</b></div>
+        <div class="byo-row"><b>GenAI Security Scoping Matrix</b></div>
+        <div class="byo-row"><b>Well-Architected Tool</b></div>
+      </div>
+      <div class="byo-col">
+        <div class="byo-cat hue2">SageMaker</div>
+        <div class="byo-row"><b>SageMaker</b></div>
+        <div class="byo-row"><b>JumpStart</b></div>
+        <div class="byo-row"><b>Studio</b></div>
+        <div class="byo-row"><b>Canvas</b></div>
+        <div class="byo-row"><b>Autopilot</b></div>
+        <div class="byo-row"><b>Data Wrangler</b></div>
+        <div class="byo-row"><b>Feature Store</b></div>
+        <div class="byo-row"><b>Ground Truth</b></div>
+        <div class="byo-row"><b>Experiments</b></div>
+        <div class="byo-row"><b>Automatic Model Tuning</b></div>
+        <div class="byo-row"><b>Pipelines</b></div>
+        <div class="byo-row"><b>Model Registry</b></div>
+        <div class="byo-row"><b>Clarify</b></div>
+        <div class="byo-row"><b>Model Monitor</b></div>
+        <div class="byo-row"><b>Model Cards</b></div>
+        <div class="byo-row"><b>Model Dashboard</b></div>
+        <div class="byo-row"><b>Augmented AI (A2I)</b></div>
+        <div class="byo-row"><b>Role Manager</b></div>
+        <div class="byo-row"><b>Lineage Tracking</b></div>
+      </div>
+      <div class="byo-col">
+        <div class="byo-cat hue2">SageMaker &middot; inference</div>
+        <div class="byo-row"><b>Real-time</b></div>
+        <div class="byo-row"><b>Serverless</b></div>
+        <div class="byo-row"><b>Asynchronous</b></div>
+        <div class="byo-row"><b>Batch Transform</b></div>
+        <div class="byo-cat hue3">Pre-built AI</div>
+        <div class="byo-row"><b>Rekognition</b></div>
+        <div class="byo-row"><b>Textract</b></div>
+        <div class="byo-row"><b>Comprehend</b> <i style="font-weight:400;color:var(--muted)">+ Medical</i></div>
+        <div class="byo-row"><b>Transcribe</b> <i style="font-weight:400;color:var(--muted)">+ Medical</i></div>
+        <div class="byo-row"><b>Polly</b></div>
+        <div class="byo-row"><b>Translate</b></div>
+        <div class="byo-row"><b>Lex</b></div>
+        <div class="byo-row"><b>Kendra</b></div>
+        <div class="byo-row"><b>Personalize</b></div>
+        <div class="byo-row"><b>Forecast</b></div>
+        <div class="byo-row"><b>Fraud Detector</b></div>
+        <div class="byo-row"><b>DeepRacer</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Chapter A &middot; cheat sheet 1/2</span></div>
+</div>
+
+<div class="sheet">
+  <div class="ex" style="margin-top:0; flex:1">
+    <div class="ex-head"><span class="ex-no">Ex A.1</span><span class="ex-title">Your own cheat sheet</span><span class="ex-hint">continued &mdash; the ones you know from SA: one or two words, the AI angle only</span></div>
+    <div class="byo-grid">
+      <div class="byo-col">
+        <div class="byo-cat hue4">Data &amp; analytics</div>
+        <div class="byo-row"><b>S3</b></div>
+        <div class="byo-row"><b>S3 Glacier</b></div>
+        <div class="byo-row"><b>S3 lifecycle rules</b></div>
+        <div class="byo-row"><b>S3 bucket policies &amp; access points</b></div>
+        <div class="byo-row"><b>DynamoDB</b></div>
+        <div class="byo-row"><b>RDS</b></div>
+        <div class="byo-row"><b>Aurora</b> <i style="font-weight:400;color:var(--muted)">pgvector</i></div>
+        <div class="byo-row"><b>Redshift</b> <i style="font-weight:400;color:var(--muted)">Redshift ML</i></div>
+        <div class="byo-row"><b>DocumentDB</b></div>
+        <div class="byo-row"><b>Neptune</b></div>
+        <div class="byo-row"><b>ElastiCache</b></div>
+        <div class="byo-row"><b>OpenSearch Service</b></div>
+        <div class="byo-row"><b>Glue</b> <i style="font-weight:400;color:var(--muted)">+ Data Catalog</i></div>
+        <div class="byo-row"><b>Glue DataBrew</b></div>
+        <div class="byo-row"><b>Glue Data Quality</b></div>
+        <div class="byo-row"><b>Lake Formation</b></div>
+        <div class="byo-row"><b>EMR</b></div>
+        <div class="byo-row"><b>Data Exchange</b></div>
+        <div class="byo-row"><b>QuickSight</b> <i style="font-weight:400;color:var(--muted)">+ Q</i></div>
+      </div>
+      <div class="byo-col">
+        <div class="byo-cat hue7">Compute &amp; network</div>
+        <div class="byo-row"><b>EC2 (GPU)</b></div>
+        <div class="byo-row"><b>Trainium &middot; Inferentia</b></div>
+        <div class="byo-row"><b>Nitro system</b></div>
+        <div class="byo-row"><b>Lambda</b></div>
+        <div class="byo-row"><b>ECS &middot; EKS</b></div>
+        <div class="byo-row"><b>ECR</b></div>
+        <div class="byo-row"><b>VPC</b></div>
+        <div class="byo-row"><b>VPC endpoints / PrivateLink</b></div>
+        <div class="byo-row"><b>Transit Gateway</b></div>
+        <div class="byo-row"><b>VPC Flow Logs</b></div>
+        <div class="byo-row"><b>CloudFront</b></div>
+        <div class="byo-row"><b>Step Functions</b></div>
+        <div class="byo-row"><b>MWAA (Airflow)</b></div>
+        <div class="byo-cat hue6">Frameworks &amp; regulation</div>
+        <div class="byo-row"><b>NIST AI RMF</b></div>
+        <div class="byo-row"><b>ISO 42001 &middot; 23894</b></div>
+        <div class="byo-row"><b>EU AI Act</b></div>
+        <div class="byo-row"><b>AWS CAF for AI</b></div>
+      </div>
+      <div class="byo-col">
+        <div class="byo-cat hue5">Security &amp; governance</div>
+        <div class="byo-row"><b>IAM</b> <i style="font-weight:400;color:var(--muted)">roles, explicit Deny</i></div>
+        <div class="byo-row"><b>IAM Identity Center</b></div>
+        <div class="byo-row"><b>KMS</b></div>
+        <div class="byo-row"><b>Secrets Manager</b></div>
+        <div class="byo-row"><b>Macie</b></div>
+        <div class="byo-row"><b>CloudWatch</b></div>
+        <div class="byo-row"><b>CloudTrail</b></div>
+        <div class="byo-row"><b>Bedrock invocation logging</b></div>
+        <div class="byo-row"><b>Config</b></div>
+        <div class="byo-row"><b>Inspector</b></div>
+        <div class="byo-row"><b>Artifact</b></div>
+        <div class="byo-row"><b>Audit Manager</b></div>
+        <div class="byo-row"><b>Trusted Advisor</b></div>
+        <div class="byo-row"><b>Budgets</b></div>
+        <div class="byo-row"><b>Cost Explorer</b></div>
+        <div class="byo-row"><b>Shield &middot; WAF</b></div>
+      </div>
+    </div>
+    <h3 class="teach" style="margin-top:10px">Three services I keep mixing up <small>and the one word that tells them apart</small></h3>
+    <div class="remember">
+      <div class="wl"><b>1</b></div>
+      <div class="wl"><b>2</b></div>
+      <div class="wl"><b>3</b></div>
+    </div>
+  </div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Chapter A &middot; cheat sheet 2/2</span></div>
+</div>
+
+<div class="sheet">
+  <div class="ex pause" style="margin-top:0">
+    <div class="ex-head"><span class="ex-no">Ex A.2</span><span class="ex-title">Which box?</span><span class="ex-hint">2 min &middot; write P, B, or S</span></div>
+    <div class="legend"><b>P</b> pre-built AI service &nbsp;&middot;&nbsp; <b>B</b> Amazon Bedrock &nbsp;&middot;&nbsp; <b>S</b> Amazon SageMaker</div>
+    <table class="match">
+      <tr><td>1. Transcribe call-center recordings &mdash; the team has no ML experience</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>4. A chat assistant that answers from company documents, with citations</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>2. Generate marketing copy from a product specification</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>5. Flag unsafe images in user uploads with the least operational effort</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>3. Train a custom demand model in PyTorch on five years of your own sales data</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>6. Host an open-source Llama model yourself and fine-tune it</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+    </table>
+  </div>
+
+  <h3 class="teach">Quiz round <small>six real exam questions on the slides &middot; letter before the reveal, tick or cross after</small></h3>
+  <div class="eqstrip" data-mod="A" style="margin-top:4px">
+    <span class="es-l">Quiz round<br><small>on the slides</small></span>
+    <span class="es-q"><b>Q1</b><i></i></span><span class="es-q"><b>Q2</b><i></i></span><span class="es-q"><b>Q3</b><i></i></span><span class="es-q"><b>Q4</b><i></i></span><span class="es-q"><b>Q5</b><i></i></span><span class="es-q"><b>Q6</b><i></i></span>
+    <span class="es-note">score: <span class="blank sm" style="min-width:30px"></span> / 6</span>
+  </div>
+  <p class="cloze" style="margin-top:8px; font-size:8.8pt; line-height:1.8">The one I got wrong, and the word in the question that should have given it away: <span class="blank" style="min-width:380px"></span></p>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Chapter A &middot; Ex A.2 &amp; quiz round</span></div>
+</div>
+
+<!-- ============================================================ MODULE 1 -->
+<div class="sheet">
+  <div class="mod-head">
+    <span class="mod-no">1</span>
+    <span class="mod-title">How machines <em>learn</em></span>
+    <span class="full">full workbook p. 6&ndash;9 &middot; extras p. 42&ndash;44</span>
+  </div>
+  <div class="mod-goals"><b>You will be able to</b> place AI / ML / deep learning / GenAI inside each other &middot; tell the four learning styles apart by their data &middot; name the task type for a scenario</div>
+  <p class="scene">Scene 1. Mara's whiteboard: customers quietly leaving &middot; tents over-stocked in October &middot; "customer types" nobody can name &middot; refunds that look wrong. Jonas: <b>"Four different kinds of ML problem."</b></p>
+
+  <div class="ex">
+    <div class="ex-head"><span class="ex-no">Ex 1.1</span><span class="ex-title">Label the rings</span><span class="ex-hint">as the dolls appear &middot; outermost first</span></div>
+    <div class="rings">
+      <svg width="110" height="110" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="96" fill="none" stroke="#16130f" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="72" fill="none" stroke="#16130f" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="48" fill="none" stroke="#16130f" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="24" fill="none" stroke="#c75b12" stroke-width="1.5"/>
+        <text x="100" y="17" text-anchor="middle" font-family="Fraunces,serif" font-style="italic" font-size="14" fill="#c75b12">a</text>
+        <text x="100" y="42" text-anchor="middle" font-family="Fraunces,serif" font-style="italic" font-size="14" fill="#c75b12">b</text>
+        <text x="100" y="66" text-anchor="middle" font-family="Fraunces,serif" font-style="italic" font-size="14" fill="#c75b12">c</text>
+        <text x="100" y="105" text-anchor="middle" font-family="Fraunces,serif" font-style="italic" font-size="14" fill="#c75b12">d</text>
+      </svg>
+      <div class="ring-labels">
+        <div class="rl"><b>a</b><span class="blank" style="min-width:150px"></span><span style="font-size:8pt;color:var(--muted)">one example:</span><span class="blank" style="min-width:120px"></span></div>
+        <div class="rl"><b>b</b><span class="blank" style="min-width:150px"></span><span style="font-size:8pt;color:var(--muted)">one example:</span><span class="blank" style="min-width:120px"></span></div>
+        <div class="rl"><b>c</b><span class="blank" style="min-width:150px"></span><span style="font-size:8pt;color:var(--muted)">one example:</span><span class="blank" style="min-width:120px"></span></div>
+        <div class="rl"><b>d</b><span class="blank" style="min-width:150px"></span><span style="font-size:8pt;color:var(--muted)">one example:</span><span class="blank" style="min-width:120px"></span></div>
+      </div>
+    </div>
+    <p class="cloze" style="margin-top:4px; font-size:8.8pt; line-height:1.8">When is GenAI the <i>wrong</i> tool? Fixed rules (VAT, postcode) &rarr; <span class="blank sm"></span> &middot; predict a number from history &rarr; <span class="blank sm"></span> &middot; read 10,000 scanned invoices &rarr; <span class="blank sm"></span></p>
+  </div>
+
+  <h3 class="teach">1.2 &middot; Four ways to learn &mdash; it's all about the data <small>give an example</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:22%">Style</th><th style="width:36%">The data looks like&hellip;</th><th>Give an example</th></tr>
+    <tr><td><b>Supervised</b></td><td>inputs + correct answers (labels)</td><td class="fill"></td></tr>
+    <tr><td><b>Unsupervised</b></td><td>inputs only, no labels</td><td class="fill"></td></tr>
+    <tr><td><b>Semi-supervised</b></td><td>few labeled + many unlabeled</td><td class="fill"></td></tr>
+    <tr><td><b>Reinforcement</b></td><td>no data upfront &mdash; actions &amp; rewards</td><td class="fill"></td></tr>
+    <tr><td><b>Self-supervised</b></td><td>the label is made from the data itself</td><td class="fill"></td></tr>
+  </table>
+
+  <h3 class="teach">1.3 &middot; Task types &mdash; what shape is the answer? <small>give an example</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:28%">Task</th><th style="width:26%">Output</th><th>Give an example</th></tr>
+    <tr><td><b>Binary classification</b></td><td>one of exactly 2</td><td class="fill"></td></tr>
+    <tr><td><b>Multiclass classification</b></td><td>one of 3+</td><td class="fill"></td></tr>
+    <tr><td><b>Regression</b></td><td>a continuous number</td><td class="fill"></td></tr>
+    <tr><td><b>Clustering</b></td><td>groups it invents</td><td class="fill"></td></tr>
+    <tr><td><b>Forecasting</b></td><td>future values of a time series</td><td class="fill"></td></tr>
+    <tr><td><b>Anomaly detection</b></td><td>"this one is weird"</td><td class="fill"></td></tr>
+    <tr><td><b>Recommendation</b></td><td>"customers like you also bought"</td><td class="fill"></td></tr>
+  </table>
+
+  <div class="ex pause">
+    <div class="ex-head"><span class="ex-no">Ex 1.4</span><span class="ex-title">Name that task</span><span class="ex-hint">90 sec &middot; BC &middot; MC &middot; R &middot; CL &middot; F &middot; AD</span></div>
+    <table class="match">
+      <tr><td>1. Will this customer cancel &mdash; yes or no?</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>5. Which purchases look completely unlike this card's history?</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>2. Which of 12 product categories does this photo show?</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>6. Sort 100,000 customers into natural groups for marketing</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>3. kWh the city needs at 6 p.m. tomorrow, from three years of hourly readings</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>7. Is this tumor benign or malignant?</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>4. What listing price should this used car get?</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>8. Route each ticket to billing, technical, or account</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+    </table>
+  </div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 1 &middot; 1/2</span></div>
+</div>
+
+<div class="sheet">
+  <h3 class="teach" style="margin-top:0">Mara's whiteboard, solved <small>draw the line: problem &rarr; task type, then write the learning type</small></h3>
+  <div class="lines">
+    <div class="l">Customers are quietly leaving</div><div></div><div class="r">forecasting &rarr; <span class="blank sm"></span></div>
+    <div class="l">Over-stocking tents in October</div><div></div><div class="r">anomaly detection &rarr; <span class="blank sm"></span></div>
+    <div class="l">Group customers into "types"</div><div></div><div class="r">binary classification &rarr; <span class="blank sm"></span></div>
+    <div class="l">Refund patterns that look wrong</div><div></div><div class="r">clustering &rarr; <span class="blank sm"></span></div>
+  </div>
+
+  <div class="eqstrip" data-mod="1">
+    <span class="es-l">Exam check<br><small>on the slides</small></span>
+    <span class="es-q"><b>Q1</b><i></i></span><span class="es-q"><b>Q2</b><i></i></span><span class="es-q"><b>Q3</b><i></i></span><span class="es-q"><b>Q4</b><i></i></span>
+    <span class="es-note">letter before the reveal &middot; tick or cross after</span>
+  </div>
+
+  <div class="wrapup">
+    <div>
+      <div class="ex" style="margin:0; border-style:solid">
+        <div class="ex-head"><span class="ex-no">Recap</span><span class="ex-title">In 5 words or less</span></div>
+        <div class="recap-grid">
+          <div class="recap-row"><b>Machine learning</b></div>
+          <div class="recap-row"><b>Supervised</b></div>
+          <div class="recap-row"><b>Deep learning</b></div>
+          <div class="recap-row"><b>Unsupervised</b></div>
+          <div class="recap-row"><b>Generative AI</b></div>
+          <div class="recap-row"><b>Reinforcement</b></div>
+          <div class="recap-row"><b>Label</b></div>
+          <div class="recap-row"><b>Regression</b></div>
+          <div class="recap-row"><b>Clustering</b></div>
+          <div class="recap-row"><b>Anomaly detection</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="teach" style="margin-top:0">Three things I want to remember</h3>
+      <div class="remember"><div class="wl"><b>1</b></div><div class="wl"><b>2</b></div><div class="wl"><b>3</b></div></div>
+      <div class="confidence">
+        <span class="c-label">Module 1<br>confidence</span>
+        <div class="dots">
+          <div class="dot"><div class="circle"></div><div class="cap">lost</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">shaky</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">okay</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">solid</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">ready</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="teach">Notes</h3>
+  <div class="writelines"><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 1 &middot; 2/2</span></div>
+</div>
+
+<!-- ============================================================ MODULE 2 -->
+<div class="sheet">
+  <div class="mod-head">
+    <span class="mod-no">2</span>
+    <span class="mod-title">The ML <em>lifecycle</em></span>
+    <span class="full">full workbook p. 10&ndash;14 &middot; extras p. 45&ndash;48</span>
+  </div>
+  <div class="mod-goals"><b>You will be able to</b> walk a model from idea to production in AWS's stage names &middot; speak the vocabulary of training &middot; spot overfitting from two numbers &middot; pick an inference option</div>
+  <p class="scene">Scene 2. Mara picks the churn problem; Jonas says six weeks. <b>"Training is an afternoon. The other five weeks are everything around it."</b></p>
+
+  <div class="ex">
+    <div class="ex-head"><span class="ex-no">Ex 2.1</span><span class="ex-title">The pipeline, as we walk it</span><span class="ex-hint">write each stage on its line, in the order of the slide; add the service in the margin</span></div>
+    <div class="stages2">
+      <div class="st"><b>0</b><span class="wl"></span></div><div class="st"><b>5</b><span class="wl"></span></div>
+      <div class="st"><b>1</b><span class="wl"></span></div><div class="st"><b>6</b><span class="wl"></span></div>
+      <div class="st"><b>2</b><span class="wl"></span></div><div class="st"><b>7</b><span class="wl"></span></div>
+      <div class="st"><b>3</b><span class="wl"></span></div><div class="st"><b>8</b><span class="wl"></span></div>
+      <div class="st"><b>4</b><span class="wl"></span></div><div class="st"><b>9</b><span class="wl"></span></div>
+    </div>
+    <p class="cloze" style="margin:8px 0 0; font-size:8.8pt; line-height:1.9"><b>Data drift</b> = <span class="blank" style="min-width:420px"></span></p>
+    <p class="cloze" style="margin:0; font-size:8.8pt; line-height:1.9"><b>Concept drift</b> = <span class="blank" style="min-width:405px"></span></p>
+  </div>
+
+  <h3 class="teach">2.1b &middot; Stage &rarr; give-away &rarr; service <small>the single most useful table of the module</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:24%">Question says&hellip;</th><th style="width:34%">Stage</th><th>AWS service</th></tr>
+    <tr><td>"label the data", "ingest from many sources"</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>"clean, missing values, no code, mask PII"</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>"reuse features across teams, training-serving skew"</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>"compare many training runs"</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>"find the best settings, maximize AUC"</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>"bias", "explain predictions"</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>"approval before production"</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>"degraded after launch, alarm and retrain"</td><td class="fill"></td><td class="fill"></td></tr>
+  </table>
+  <div class="eqstrip" data-mod="2" data-q="1-3" style="margin:4px 0 2px">
+    <span class="es-l">Exam check<br><small>pipeline stages</small></span>
+    <span class="es-q"><b>Q1</b><i></i></span><span class="es-q"><b>Q2</b><i></i></span><span class="es-q"><b>Q3</b><i></i></span>
+    <span class="es-note">letter before the reveal &middot; tick or cross after</span>
+  </div>
+
+  <h3 class="teach">2.2 &middot; Three kinds of data <small>one example + where it lives, each</small></h3>
+  <div class="notes3">
+    <div class="note-sq"><span class="nl">structured</span></div>
+    <div class="note-sq"><span class="nl">semi-structured</span></div>
+    <div class="note-sq"><span class="nl">unstructured</span></div>
+  </div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 2 &middot; 1/2</span></div>
+</div>
+
+<div class="sheet">
+  <h3 class="teach" style="margin-top:0">2.3 &middot; Training vocabulary <small>the Nordkap version, in your words</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:24%">Term</th><th style="width:38%">Means</th><th>Nordkap</th></tr>
+    <tr><td><b>Feature</b></td><td>one input column</td><td class="fill"></td></tr>
+    <tr><td><b>Feature engineering</b></td><td>create a <b>new</b>, more useful input</td><td class="fill"></td></tr>
+    <tr><td><b>Feature selection</b></td><td>keep the inputs that <b>matter</b></td><td class="fill"></td></tr>
+    <tr><td><b>Hyperparameter</b></td><td>a <b>person</b> sets it <b>before</b> training</td><td class="fill"></td></tr>
+    <tr><td><b>Parameter</b> (weight)</td><td>the <b>model</b> works it out <b>during</b> training</td><td class="fill"></td></tr>
+    <tr><td><b>Train / validation / test</b></td><td>learn 80% &middot; tune 10% &middot; final grade 10%</td><td class="fill"></td></tr>
+    <tr><td><b>Inference</b></td><td>the trained model answers a new question</td><td class="fill"></td></tr>
+  </table>
+  <div class="ex pause">
+    <div class="ex-head"><span class="ex-no">Ex 2.3</span><span class="ex-title">Overfit, underfit, or just right?</span><span class="ex-hint">3 min &middot; diagnose, prescribe one fix, then draw</span></div>
+    <table class="match">
+      <tr><th style="text-align:left; font-family:'JetBrains Mono',monospace; font-size:7pt; color:#6b6456; font-weight:500;">TRAIN / TEST</th><th style="text-align:left; font-family:'JetBrains Mono',monospace; font-size:7pt; color:#6b6456; font-weight:500;">DIAGNOSIS</th><th style="text-align:left; font-family:'JetBrains Mono',monospace; font-size:7pt; color:#6b6456; font-weight:500;">ONE FIX</th></tr>
+      <tr><td>1. &nbsp;99% / 71%</td><td><span class="blank" style="min-width:120px"></span></td><td><span class="blank" style="min-width:200px"></span></td></tr>
+      <tr><td>2. &nbsp;52% / 50%</td><td><span class="blank" style="min-width:120px"></span></td><td><span class="blank" style="min-width:200px"></span></td></tr>
+      <tr><td>3. &nbsp;91% / 89%</td><td><span class="blank" style="min-width:120px"></span></td><td><span class="blank" style="min-width:200px"></span></td></tr>
+    </table>
+    <p class="body" style="font-size:8.5pt; margin:6px 0 2px;">Eight dots along a gentle curve. Sketch the line each model would draw through them:</p>
+    <div class="bins b3">
+      <div class="drawbox" style="min-height:72px"><span class="dl">underfit &middot; high bias</span></div>
+      <div class="drawbox" style="min-height:72px"><span class="dl">just right</span></div>
+      <div class="drawbox" style="min-height:72px"><span class="dl">overfit &middot; high variance</span></div>
+    </div>
+  </div>
+
+  <h3 class="teach">2.5 &middot; Four ways to serve a model <small>read tonight if we skip it &mdash; write the give-away words</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:22%">Inference option</th><th style="width:44%">Pick it when&hellip;</th><th>Give-away words</th></tr>
+    <tr><td><b>Real-time</b></td><td>steady traffic, milliseconds, persistent endpoint</td><td class="fill"></td></tr>
+    <tr><td><b>Serverless</b></td><td>intermittent traffic; scales to zero</td><td class="fill"></td></tr>
+    <tr><td><b>Asynchronous</b></td><td>large payloads (to 1 GB), minutes, a queue is fine</td><td class="fill"></td></tr>
+    <tr><td><b>Batch transform</b></td><td>whole dataset at once; no endpoint stays up</td><td class="fill"></td></tr>
+  </table>
+
+  <div class="eqstrip" data-mod="2" data-q="4-6">
+    <span class="es-l">Exam check<br><small>on the slides</small></span>
+    <span class="es-q"><b>Q4</b><i></i></span><span class="es-q"><b>Q5</b><i></i></span><span class="es-q"><b>Q6</b><i></i></span>
+    <span class="es-note">letter before the reveal</span>
+  </div>
+  <div class="wrapup">
+    <div>
+      <div class="ex" style="margin:0; border-style:solid">
+        <div class="ex-head"><span class="ex-no">Recap</span><span class="ex-title">In 5 words or less</span></div>
+        <div class="recap-grid">
+          <div class="recap-row"><b>Business goal</b></div>
+          <div class="recap-row"><b>Hyperparameter</b></div>
+          <div class="recap-row"><b>EDA</b></div>
+          <div class="recap-row"><b>Parameter</b></div>
+          <div class="recap-row"><b>Feature engineering</b></div>
+          <div class="recap-row"><b>Overfitting</b></div>
+          <div class="recap-row"><b>Data drift</b></div>
+          <div class="recap-row"><b>Underfitting</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="teach" style="margin-top:0">Three things I want to remember</h3>
+      <div class="remember"><div class="wl"><b>1</b></div><div class="wl"><b>2</b></div><div class="wl"><b>3</b></div></div>
+      <div class="confidence">
+        <span class="c-label">Module 2<br>confidence</span>
+        <div class="dots">
+          <div class="dot"><div class="circle"></div><div class="cap">lost</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">shaky</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">okay</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">solid</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">ready</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 2 &middot; 2/2</span></div>
+</div>
+
+<!-- ============================================================ MODULE 3 -->
+<div class="sheet">
+  <div class="mod-head">
+    <span class="mod-no">3</span>
+    <span class="mod-title">Judging models &mdash; <em>metrics</em></span>
+    <span class="full">full workbook p. 15&ndash;18 &middot; extras p. 49&ndash;52</span>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="ex-no">Ex 3.1</span><span class="ex-title">The confusion matrix, with Jonas</span><span class="ex-hint">10,000 customers &middot; 1,000 churned &middot; 1,200 flagged &middot; 800 right &mdash; shade the numerator, circle the denominator</span></div>
+    <div style="display:flex; gap:18px; align-items:flex-start">
+      <div class="cm" style="margin:4px 0; flex:0 0 270px">
+        <div></div><div class="cmh">really churned</div><div class="cmh">really stayed</div>
+        <div class="cmr">flagged</div><div class="cmc"><span>name + number</span></div><div class="cmc"><span>name + number</span></div>
+        <div class="cmr">not flagged</div><div class="cmc"><span>name + number</span></div><div class="cmc"><span>name + number</span></div>
+      </div>
+      <div class="shade" style="flex:1; margin-top:2px">
+        <div class="sm"><b>Accuracy</b><div class="g"><div></div><div></div><div></div><div></div></div><div class="f">(TP + TN) / all</div><div class="eq"></div></div>
+        <div class="sm"><b>Precision</b><div class="g"><div></div><div></div><div></div><div></div></div><div class="f">TP / (TP + FP)</div><div class="eq"></div></div>
+        <div class="sm"><b>Recall</b><div class="g"><div></div><div></div><div></div><div></div></div><div class="f">TP / (TP + FN)</div><div class="eq"></div></div>
+        <div class="sm"><b>F1</b><div style="height:51px; display:flex; align-items:center; justify-content:center; font-size:8pt; color:var(--muted); font-style:italic">the balance</div><div class="f">2 &middot; P &middot; R / (P + R)</div><div class="eq"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex pause">
+    <div class="ex-head"><span class="ex-no">Ex 3.2</span><span class="ex-title">Precision or recall?</span></div>
+    <div class="legend"><b>P</b> precision &middot; <b>R</b> recall &middot; <b>F1</b> the balance &middot; <b>X</b> accuracy would lie here</div>
+    <table class="match">
+      <tr><td>1. Cancer screening &mdash; missing a case is dangerous</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>4. Spam filter where 99% of email is legitimate</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>2. Blocking a card payment &mdash; a false alarm means a furious customer</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>5. "We need one balanced number for the dashboard"</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>3. Airport security: better to search ten bags too many</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>6. Legal: every document we hand over must truly be relevant</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+    </table>
+  </div>
+
+
+
+  <div class="eqstrip" data-mod="3">
+    <span class="es-l">Exam check<br><small>on the slides</small></span>
+    <span class="es-q"><b>Q1</b><i></i></span><span class="es-q"><b>Q2</b><i></i></span><span class="es-q"><b>Q3</b><i></i></span><span class="es-q"><b>Q4</b><i></i></span><span class="es-q"><b>Q5</b><i></i></span>
+    <span class="es-note">letter before the reveal &middot; tick or cross after</span>
+  </div>
+  <div class="wrapup">
+    <div>
+      <div class="ex" style="margin:0; border-style:solid">
+        <div class="ex-head"><span class="ex-no">Recap</span><span class="ex-title">In 5 words or less</span><span class="ex-hint keylg">highlight: <i></i> categories <i></i> numbers <i></i> text</span></div>
+        <div class="recap-grid">
+          <div class="recap-row"><b>Accuracy</b></div>
+          <div class="recap-row"><b>Threshold</b></div>
+          <div class="recap-row"><b>Precision</b></div>
+          <div class="recap-row"><b>AUC</b></div>
+          <div class="recap-row"><b>Recall</b></div>
+          <div class="recap-row"><b>MAE</b></div>
+          <div class="recap-row"><b>F1</b></div>
+          <div class="recap-row"><b>MAPE</b></div>
+          <div class="recap-row"><b>ROUGE</b></div>
+          <div class="recap-row"><b>MSE</b></div>
+          <div class="recap-row"><b>BLEU</b></div>
+          <div class="recap-row"><b>RMSE</b></div>
+          <div class="recap-row"><b>BERTScore</b></div>
+          <div class="recap-row"><b>Perplexity</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="teach" style="margin-top:0">Three things I want to remember</h3>
+      <div class="remember"><div class="wl"><b>1</b></div><div class="wl"><b>2</b></div><div class="wl"><b>3</b></div></div>
+      <div class="confidence">
+        <span class="c-label">Module 3<br>confidence</span>
+        <div class="dots">
+          <div class="dot"><div class="circle"></div><div class="cap">lost</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">shaky</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">okay</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">solid</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">ready</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <h3 class="teach">Notes</h3>
+  <div class="writelines"><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 3</span></div>
+</div>
+
+<!-- ============================================================ MODULE 4 -->
+<div class="sheet">
+  <div class="mod-head">
+    <span class="mod-no">4</span>
+    <span class="mod-title">GenAI <em>fundamentals</em></span>
+    <span class="full">full workbook p. 19&ndash;23 &middot; extras p. 53&ndash;57</span>
+  </div>
+
+
+  <div class="ex">
+    <div class="ex-head"><span class="ex-no">Ex 4.2</span><span class="ex-title">Turn the temperature dial</span><span class="ex-hint">A support bot &middot; B marketing taglines &middot; C SQL code &middot; D bedtime stories &middot; E contract summary &mdash; write each letter where you'd set it</span></div>
+
+    <div class="dial">
+      <div class="track"></div>
+      <div class="tick" style="left:0"></div><div class="tick" style="left:50%"></div><div class="tick" style="right:0"></div>
+      <div class="tl" style="left:0; transform:none;">0 &middot; always the favorite</div>
+      <div class="tl" style="left:50%">0.5</div>
+      <div class="tl" style="right:0; transform:none;">1 &middot; long shots welcome</div>
+    </div>
+  </div>
+
+  <h3 class="teach">4.5 &middot; Strengths and weaknesses &mdash; in exam words <small>what each one means, in your words</small></h3>
+  <div class="notes3" style="margin-top:6px">
+    <div class="note-sq" style="min-height:88px; background:#eef3ea"><span class="nl" style="color:#3d7a4a">+ adaptability</span></div>
+    <div class="note-sq" style="min-height:88px; background:#eef3ea"><span class="nl" style="color:#3d7a4a">+ responsiveness</span></div>
+    <div class="note-sq" style="min-height:88px; background:#eef3ea"><span class="nl" style="color:#3d7a4a">+ simplicity</span></div>
+  </div>
+  <div class="notes3" style="margin-top:10px">
+    <div class="note-sq" style="min-height:88px"><span class="nl">&minus; hallucination</span></div>
+    <div class="note-sq" style="min-height:88px"><span class="nl">&minus; inaccuracy</span></div>
+    <div class="note-sq" style="min-height:88px"><span class="nl">&minus; interpretability</span></div>
+    <div class="note-sq" style="min-height:88px"><span class="nl">&minus; nondeterminism</span></div>
+    <div class="note-sq" style="min-height:88px"><span class="nl">&minus; training cutoff</span></div>
+    <div class="note-sq" style="min-height:88px"><span class="nl">&minus; bias</span></div>
+  </div>
+
+
+
+  <div class="ex pause">
+    <div class="ex-head"><span class="ex-no">Ex 4.9</span><span class="ex-title">Which door?</span><span class="ex-hint">2 min &middot; B Bedrock &middot; J JumpStart &middot; P pre-built AI &middot; Q Amazon Q</span></div>
+    <table class="match">
+      <tr><td>1. Pick between Claude, Nova and Llama without hosting anything</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>5. Transcribe calls &mdash; no FM needed, no ML team</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>2. Run an open-source Llama on your own endpoint and fine-tune it</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>6. Staff ask questions about company documents in SharePoint and Confluence &mdash; answers must respect who may see what</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>3. Developers want code suggestions in their IDE with AWS knowledge</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>7. Generate banner images from a sentence, pay per image</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>4. Full control over model weights and the serving container</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>8. Find card numbers inside the text of incoming tickets</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+    </table>
+  </div>
+
+  <h3 class="teach">Notes</h3>
+  <div class="writelines"><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 4 &middot; 1/2</span></div>
+</div>
+
+<div class="sheet">
+  <div class="eqstrip" data-mod="4" style="margin-top:0">
+    <span class="es-l">Exam check<br><small>on the slides</small></span>
+    <span class="es-q"><b>Q1</b><i></i></span><span class="es-q"><b>Q2</b><i></i></span><span class="es-q"><b>Q3</b><i></i></span><span class="es-q"><b>Q4</b><i></i></span><span class="es-q"><b>Q5</b><i></i></span>
+    <span class="es-note">letter before the reveal</span>
+  </div>
+  <div class="wrapup">
+    <div>
+      <div class="ex" style="margin:0; border-style:solid">
+        <div class="ex-head"><span class="ex-no">Recap</span><span class="ex-title">In 5 words or less</span></div>
+        <div class="recap-grid">
+          <div class="recap-row"><b>Foundation model</b></div>
+          <div class="recap-row"><b>Temperature</b></div>
+          <div class="recap-row"><b>Token</b></div>
+          <div class="recap-row"><b>Top-k / top-p</b></div>
+          <div class="recap-row"><b>Transformer</b></div>
+          <div class="recap-row"><b>Hallucination</b></div>
+          <div class="recap-row"><b>Embedding</b></div>
+          <div class="recap-row"><b>Context window</b></div>
+          <div class="recap-row"><b>Multimodal</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="teach" style="margin-top:0">Three things I want to remember</h3>
+      <div class="remember"><div class="wl"><b>1</b></div><div class="wl"><b>2</b></div><div class="wl"><b>3</b></div></div>
+      <div class="confidence">
+        <span class="c-label">Module 4<br>confidence</span>
+        <div class="dots">
+          <div class="dot"><div class="circle"></div><div class="cap">lost</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">shaky</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">okay</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">solid</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">ready</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <h3 class="teach">Notes</h3>
+  <div class="writelines"><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 4 &middot; 2/2</span></div>
+</div>
+
+<!-- ============================================================ MODULE 5 -->
+<div class="sheet">
+  <div class="mod-head">
+    <span class="mod-no">5</span>
+    <span class="mod-title">Working with <em>foundation models</em></span>
+    <span class="full">full workbook p. 24&ndash;30 &middot; extras p. 58&ndash;62</span>
+  </div>
+  <div class="mod-goals"><b>You will be able to</b> get better answers by changing words, not weights &middot; climb the customization ladder and know what each rung costs &middot; tell a knowledge base from an agent &middot; recognize prompt attacks</div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="ex-no">Ex 5.2</span><span class="ex-title">The rungs on the ladder</span><span class="ex-hint">fill the rungs as we climb &middot; cheapest at the bottom &middot; the tell is the data</span></div>
+    <table class="match">
+      <tr><td style="width:30px; font-family:'Fraunces',serif; font-style:italic; color:var(--accent); font-weight:600">5</td><td style="width:36%"><span class="blank" style="min-width:160px"></span></td><td>needs: <span class="blank" style="min-width:220px"></span></td></tr>
+      <tr><td style="font-family:'Fraunces',serif; font-style:italic; color:var(--accent); font-weight:600">4</td><td><span class="blank" style="min-width:160px"></span></td><td>needs: <span class="blank" style="min-width:220px"></span></td></tr>
+      <tr><td style="font-family:'Fraunces',serif; font-style:italic; color:var(--accent); font-weight:600">3</td><td><span class="blank" style="min-width:160px"></span></td><td>needs: <span class="blank" style="min-width:220px"></span></td></tr>
+      <tr><td style="font-family:'Fraunces',serif; font-style:italic; color:var(--accent); font-weight:600">2</td><td><span class="blank" style="min-width:160px"></span></td><td>needs: <span class="blank" style="min-width:220px"></span></td></tr>
+      <tr><td style="font-family:'Fraunces',serif; font-style:italic; color:var(--accent); font-weight:600">1</td><td><span class="blank" style="min-width:160px"></span></td><td>needs: <span class="blank" style="min-width:220px"></span></td></tr>
+    </table>
+  </div>
+
+
+  <h3 class="teach">5.1 &middot; Rung one &mdash; prompting <small>"what it is" per technique, as it comes up</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:24%">Technique</th><th>What it is &middot; the exam's give-away</th></tr>
+    <tr><td><b>Zero-shot</b></td><td class="fill"></td></tr>
+    <tr><td><b>Few-shot</b></td><td class="fill"></td></tr>
+    <tr><td><b>Chain of thought</b></td><td class="fill"></td></tr>
+    <tr><td><b>Prompt template</b></td><td class="fill"></td></tr>
+    <tr><td><b>Negative prompt</b></td><td class="fill"></td></tr>
+    <tr><td><b>Prompt tuning</b></td><td class="fill"></td></tr>
+  </table>
+  <p class="cloze" style="font-size:8.8pt; line-height:1.8">Four parts of a prompt: <span class="blank sm"></span> &middot; <span class="blank sm"></span> &middot; <span class="blank sm"></span> &middot; <span class="blank sm"></span></p>
+
+  <div class="ex pause">
+    <div class="ex-head"><span class="ex-no">Ex 5.3</span><span class="ex-title">RAG or fine-tune?</span><span class="ex-hint">2 min &middot; P prompting &middot; RAG &middot; FT fine-tuning &middot; CPT continued pre-training</span></div>
+    <table class="match">
+      <tr><td>1. The bot must quote this month's return policy, which changes every quarter</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>4. The bot is too chatty; a one-line instruction would fix it</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>2. The bot should sound <i>exactly</i> like Nordkap &mdash; 2,000 ideal ticket answers exist</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>5. "Answers must cite the source document"</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>3. A medical company has mountains of unlabeled research papers full of jargon</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>6. Exam: "external knowledge, LEAST development effort"</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+    </table>
+  </div>
+
+  <h3 class="teach">5.4 &middot; Prompt attacks and defenses <small>what each one looks like, then the two-part defense</small></h3>
+  <table class="tbl tight">
+    <tr><td><b>Prompt injection / hijacking</b></td><td class="fill"></td></tr>
+    <tr><td><b>Jailbreaking</b></td><td class="fill"></td></tr>
+    <tr><td><b>Persona switching</b> &middot; <b>exploiting friendliness</b></td><td class="fill"></td></tr>
+    <tr><td><b>Mara's two-part defense</b></td><td class="fill"></td></tr>
+  </table>
+  <h3 class="teach">Notes</h3>
+  <div class="writelines"><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 5 &middot; 1/2</span></div>
+</div>
+
+<div class="sheet">
+
+
+  <div class="eqstrip" data-mod="5" style="margin-top:0">
+    <span class="es-l">Exam check<br><small>on the slides</small></span>
+    <span class="es-q"><b>Q1</b><i></i></span><span class="es-q"><b>Q2</b><i></i></span><span class="es-q"><b>Q3</b><i></i></span><span class="es-q"><b>Q4</b><i></i></span><span class="es-q"><b>Q5</b><i></i></span><span class="es-q"><b>Q6</b><i></i></span>
+    <span class="es-note">letter before the reveal</span>
+  </div>
+  <div class="wrapup">
+    <div>
+      <div class="ex" style="margin:0; border-style:solid">
+        <div class="ex-head"><span class="ex-no">Recap</span><span class="ex-title">In 5 words or less</span></div>
+        <div class="recap-grid">
+          <div class="recap-row"><b>Few-shot</b></div>
+          <div class="recap-row"><b>Fine-tuning</b></div>
+          <div class="recap-row"><b>Chain of thought</b></div>
+          <div class="recap-row"><b>Continued pre-training</b></div>
+          <div class="recap-row"><b>RAG</b></div>
+          <div class="recap-row"><b>Bedrock Agents</b></div>
+          <div class="recap-row"><b>Vector database</b></div>
+          <div class="recap-row"><b>Prompt injection</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="teach" style="margin-top:0">Three things I want to remember</h3>
+      <div class="remember"><div class="wl"><b>1</b></div><div class="wl"><b>2</b></div><div class="wl"><b>3</b></div></div>
+      <div class="confidence">
+        <span class="c-label">Module 5<br>confidence</span>
+        <div class="dots">
+          <div class="dot"><div class="circle"></div><div class="cap">lost</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">shaky</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">okay</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">solid</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">ready</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <h3 class="teach">Notes</h3>
+  <div class="writelines"><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 5 &middot; 2/2</span></div>
+</div>
+
+<!-- ============================================================ MODULE 6 -->
+<div class="sheet">
+  <div class="mod-head">
+    <span class="mod-no">6</span>
+    <span class="mod-title">Responsible <em>AI</em></span>
+    <span class="full">full workbook p. 31&ndash;34 &middot; extras p. 63&ndash;66</span>
+  </div>
+  <h3 class="teach" style="margin-top:4px">6.2 &middot; The six dimensions <small>write the question each one asks</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:28%">Dimension</th><th>The question it asks</th></tr>
+    <tr><td><b>Fairness</b></td><td class="fill"></td></tr>
+    <tr><td><b>Explainability</b></td><td class="fill"></td></tr>
+    <tr><td><b>Transparency</b></td><td class="fill"></td></tr>
+    <tr><td><b>Privacy &amp; security</b></td><td class="fill"></td></tr>
+    <tr><td><b>Veracity &amp; robustness</b></td><td class="fill"></td></tr>
+    <tr><td><b>Governance</b></td><td class="fill"></td></tr>
+  </table>
+
+  <div class="ex pause">
+    <div class="ex-head"><span class="ex-no">Ex 6.1</span><span class="ex-title">Match the dimension</span><span class="ex-hint">90 sec &middot; F &middot; E &middot; T &middot; P &middot; V &middot; G</span></div>
+    <table class="match">
+      <tr><td>1. Rural customers never get the voucher</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>5. A typo in the question flips the bot's answer</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>2. "Why was <i>this</i> customer flagged?"</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>6. Every offer above &euro;50 is checked by a human</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>3. Users are told they're talking to an AI</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>7. Card numbers found in the fine-tuning data</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+      <tr><td>4. A Model Card lists known limitations</td><td class="opts-cell"><span class="writebox"></span></td>
+          <td>8. A named owner signs off on the churn model</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+    </table>
+  </div>
+  <h3 class="teach">6.3 &middot; Which tool checks what? <small>guess the tool, write it in &middot; one-liners into Ex A.1</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:62%">Duty</th><th>Tool</th></tr>
+    <tr><td>detect bias in data and models, explain predictions</td><td class="fill"></td></tr>
+    <tr><td>catch quality decay after deployment</td><td class="fill"></td></tr>
+    <tr><td>route low-confidence predictions to people; random audit samples</td><td class="fill"></td></tr>
+    <tr><td>filter harmful topics and PII in GenAI; a blocked prompt <b>never reaches the model</b></td><td class="fill"></td></tr>
+    <tr><td>document <b>your</b> model: use, risk rating, evaluation</td><td class="fill"></td></tr>
+    <tr><td>read how <b>AWS</b> services perform and where they fail</td><td class="fill"></td></tr>
+    <tr><td>quality labels from human workforces; the rankings for RLHF</td><td class="fill"></td></tr>
+    <tr><td>"are the generated blog posts good enough to go live?"</td><td class="fill"></td></tr>
+  </table>
+  <h3 class="teach">The exam's five risks of GenAI <small>one per line, with the Nordkap example</small></h3>
+  <div class="stages2" style="grid-template-columns:1fr; row-gap:4px">
+    <div class="st"><b>1</b><span class="wl"></span></div>
+    <div class="st"><b>2</b><span class="wl"></span></div>
+    <div class="st"><b>3</b><span class="wl"></span></div>
+    <div class="st"><b>4</b><span class="wl"></span></div>
+    <div class="st"><b>5</b><span class="wl"></span></div>
+  </div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 6 &middot; 1/2</span></div>
+</div>
+
+<div class="sheet">
+  <div class="eqstrip" data-mod="6" style="margin-top:0">
+    <span class="es-l">Exam check<br><small>on the slides</small></span>
+    <span class="es-q"><b>Q1</b><i></i></span><span class="es-q"><b>Q2</b><i></i></span><span class="es-q"><b>Q3</b><i></i></span><span class="es-q"><b>Q4</b><i></i></span>
+    <span class="es-note">letter before the reveal &middot; tick or cross after</span>
+  </div>
+  <div class="wrapup">
+    <div>
+      <div class="ex" style="margin:0; border-style:solid">
+        <div class="ex-head"><span class="ex-no">Recap</span><span class="ex-title">In 5 words or less</span></div>
+        <div class="recap-grid">
+          <div class="recap-row"><b>Bias</b></div>
+          <div class="recap-row"><b>SageMaker Clarify</b></div>
+          <div class="recap-row"><b>Proxy feature</b></div>
+          <div class="recap-row"><b>Amazon A2I</b></div>
+          <div class="recap-row"><b>Class imbalance</b></div>
+          <div class="recap-row"><b>Model Card</b></div>
+          <div class="recap-row"><b>Explainability</b></div>
+          <div class="recap-row"><b>Guardrails</b></div>
+          <div class="recap-row"><b>SHAP</b></div>
+          <div class="recap-row"><b>RLHF</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="teach" style="margin-top:0">Three things I want to remember</h3>
+      <div class="remember"><div class="wl"><b>1</b></div><div class="wl"><b>2</b></div><div class="wl"><b>3</b></div></div>
+      <div class="confidence">
+        <span class="c-label">Module 6<br>confidence</span>
+        <div class="dots">
+          <div class="dot"><div class="circle"></div><div class="cap">lost</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">shaky</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">okay</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">solid</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">ready</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <h3 class="teach">Notes</h3>
+  <div class="writelines"><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 6 &middot; 2/2</span></div>
+</div>
+
+<!-- ============================================================ MODULE 7 -->
+<div class="sheet">
+  <div class="mod-head">
+    <span class="mod-no">7</span>
+    <span class="mod-title">Security &amp; <em>governance</em></span>
+    <span class="full">full workbook p. 35&ndash;39 &middot; extras p. 67&ndash;72</span>
+  </div>
+
+
+  <h3 class="teach">7.2 &middot; The GenAI Security Scoping Matrix <small>fill "you own" per scope &middot; then place Nordkap today, and after fine-tuning</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:22%">Scope</th><th style="width:32%">Example</th><th>You own</th></tr>
+    <tr><td><b>1 Consumer app</b></td><td>staff use a public chatbot</td><td class="fill"></td></tr>
+    <tr><td><b>2 Enterprise app</b></td><td>SaaS with GenAI inside</td><td class="fill"></td></tr>
+    <tr><td><b>3 Pre-trained FM</b></td><td>Bedrock, model as-is</td><td class="fill"></td></tr>
+    <tr><td><b>4 Fine-tuned FM</b></td><td>Bedrock + your training data</td><td class="fill"></td></tr>
+    <tr><td><b>5 Self-trained FM</b></td><td>your own model</td><td class="fill"></td></tr>
+  </table>
+
+
+  <h3 class="teach">7.3c &middot; How AI systems get attacked <small>name the attack, then one defense &mdash; as each appears</small></h3>
+  <table class="tbl tight">
+    <tr><th style="width:46%">What happens</th><th style="width:24%">Attack</th><th>One defense</th></tr>
+    <tr><td>Subtle pixel changes make the badge scanner accept an attacker</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>Someone with write access slips mislabeled refunds into the training set</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>Thousands of queries until an employee's face can be reconstructed</td><td class="fill"></td><td class="fill"></td></tr>
+    <tr><td>A competitor collects enough input/output pairs to train a clone</td><td class="fill"></td><td class="fill"></td></tr>
+  </table>
+
+  <div class="ex pause">
+    <div class="ex-head"><span class="ex-no">Ex 7.1</span><span class="ex-title">Who logs what?</span><span class="ex-hint">2 min &middot; write the service</span></div>
+    <table class="match">
+      <tr><td style="width:36%">1. Which user invoked the Bedrock model on March 3rd?</td><td style="width:14%"><span class="blank sm" style="min-width:90px"></span></td>
+          <td style="width:36%">5. Gather evidence for the GenAI controls automatically, all year</td><td><span class="blank sm" style="min-width:90px"></span></td></tr>
+      <tr><td>2. Endpoint latency doubled at 14:00 &mdash; page someone</td><td><span class="blank sm" style="min-width:90px"></span></td>
+          <td>6. Known CVEs in the chatbot's container image</td><td><span class="blank sm" style="min-width:90px"></span></td></tr>
+      <tr><td>3. Someone turned off encryption on a notebook &mdash; detect and auto-fix</td><td><span class="blank sm" style="min-width:90px"></span></td>
+          <td>7. "Which training dataset version produced model v7?"</td><td><span class="blank sm" style="min-width:90px"></span></td></tr>
+      <tr><td>4. The auditor wants AWS's SOC 2 report by Friday</td><td><span class="blank sm" style="min-width:90px"></span></td>
+          <td>8. "Has model v8 been approved for production?"</td><td><span class="blank sm" style="min-width:90px"></span></td></tr>
+    </table>
+  </div>
+
+
+  <h3 class="teach">7.6 &middot; Data governance <small>owner or steward? O / S &middot; then the S3 lifecycle</small></h3>
+  <table class="match" style="font-size:8.3pt">
+    <tr><td>1. Decides which roles may see claims data</td><td class="opts-cell"><span class="writebox"></span></td>
+        <td>3. Fixes 400 malformed postcodes on Tuesday</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+    <tr><td>2. Profiles the order tables for gaps</td><td class="opts-cell"><span class="writebox"></span></td>
+        <td>4. Declares that GDPR applies to the ticket archive</td><td class="opts-cell"><span class="writebox"></span></td></tr>
+  </table>
+  <div class="path nowrap" style="margin-top:8px">
+    <div class="pstep" data-n="day 0" style="height:32px"></div><span class="parrow">&rarr;</span><div class="pstep" data-n="day 30" style="height:32px"></div><span class="parrow">&rarr;</span><div class="pstep" data-n="day 120" style="height:32px"></div><span class="parrow">&rarr;</span><div class="pstep" data-n="year 5" style="height:32px"></div>
+  </div>
+
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 7 &middot; 1/2</span></div>
+</div>
+
+<div class="sheet">
+  <div class="eqstrip" data-mod="7" style="margin-top:0">
+    <span class="es-l">Exam check<br><small>on the slides</small></span>
+    <span class="es-q"><b>Q1</b><i></i></span><span class="es-q"><b>Q2</b><i></i></span><span class="es-q"><b>Q3</b><i></i></span><span class="es-q"><b>Q4</b><i></i></span><span class="es-q"><b>Q5</b><i></i></span><span class="es-q"><b>Q6</b><i></i></span>
+    <span class="es-note">letter before the reveal</span>
+  </div>
+  <div class="wrapup">
+    <div>
+      <div class="ex" style="margin:0; border-style:solid">
+        <div class="ex-head"><span class="ex-no">Recap</span><span class="ex-title">In 5 words or less</span></div>
+        <div class="recap-grid">
+          <div class="recap-row"><b>Shared responsibility</b></div>
+          <div class="recap-row"><b>CloudTrail</b></div>
+          <div class="recap-row"><b>Scoping Matrix</b></div>
+          <div class="recap-row"><b>Config</b></div>
+          <div class="recap-row"><b>IAM role</b></div>
+          <div class="recap-row"><b>Macie</b></div>
+          <div class="recap-row"><b>KMS</b></div>
+          <div class="recap-row"><b>Residual risk</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="teach" style="margin-top:0">Three things I want to remember</h3>
+      <div class="remember"><div class="wl"><b>1</b></div><div class="wl"><b>2</b></div><div class="wl"><b>3</b></div></div>
+      <div class="confidence">
+        <span class="c-label">Module 7<br>confidence</span>
+        <div class="dots">
+          <div class="dot"><div class="circle"></div><div class="cap">lost</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">shaky</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">okay</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">solid</div></div>
+          <div class="dot"><div class="circle"></div><div class="cap">ready</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <h3 class="teach">Notes</h3>
+  <div class="writelines"><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="wl"></div></div>
+  <div class="sheet-foot"><span>AIF-C01 Session Sheets</span><span>Module 7 &middot; 2/2 &middot; now go pass it</span></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheat Sheet — AWS AI Practitioner (AIF-C01)</title>
+<!-- Storage bridge: relays quiz progress between pages on local files
+     (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@page { size: A4; margin: 12mm; }
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  font-size: 8.5pt;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 32px 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 8px 0 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
+h1 {
+  font-family: 'Fraunces', serif; font-size: 26pt; text-align: center;
+  color: var(--ink); font-weight: 300; letter-spacing: -0.5px; margin-bottom: 8px;
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.subtitle {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt;
+  letter-spacing: 0.5px; color: var(--muted); margin-bottom: 30px; line-height: 1.8;
+}
+
+.cols { columns: 3; column-gap: 26px; }
+@media (max-width: 860px) { .cols { columns: 2; } }
+@media (max-width: 560px) { .cols { columns: 1; } }
+
+.block { break-inside: avoid; margin-bottom: 20px; }
+.block h4 {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--hue, var(--accent));
+  border-top: 2px solid var(--hue, var(--accent)); padding-top: 6px; margin-bottom: 5px;
+}
+.block:nth-of-type(6n+1) { --hue: #c75b12; }
+.block:nth-of-type(6n+2) { --hue: #7a7a3d; }
+.block:nth-of-type(6n+3) { --hue: #4a6a8a; }
+.block:nth-of-type(6n+4) { --hue: #8a4a6a; }
+.block:nth-of-type(6n+5) { --hue: #3d7a4a; }
+.block:nth-of-type(6n+6) { --hue: #b08d2a; }
+
+.ln {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 2.5px 1px; border-bottom: 1px dotted var(--line);
+}
+.ln b { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.ln i { font-style: italic; color: #6b6456; text-align: right; }
+
+.footer {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 36px;
+}
+.footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+.footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Burger Navigation */
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+@media print {
+  body { padding: 0; background: white; font-size: 7pt; }
+  body::before { display: none; }
+  .page-meta, .burger-nav { display: none; }
+  .cols { columns: 3; }
+  .block { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<!-- Burger Nav -->
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AWSSolutionsArchitect/index.html" class="nav-link" style="color:var(--muted);">Solutions Architect</a>
+    <a href="../AIBusinessStrategist/index.html" class="nav-link" style="color:var(--muted);">AI Business Strategist</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="overview.html" class="nav-link">Overview</a>
+    <a href="cheatsheet.html" class="nav-link active">Cheat Sheet</a>
+    <a href="flashcards.html" class="nav-link">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
+  </div>
+</nav>
+
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> AIF-C01</span>
+  <span>maedler</span>
+</div>
+
+<h1>Cheat <em>Sheet</em></h1>
+
+<div class="cols">
+
+<div class="block"><h4>GenAI Platform</h4>
+<div class="ln"><b>Foundation Model</b><i>general pre-trained model</i></div>
+<div class="ln"><b>Bedrock</b><i>serverless FM access</i></div>
+<div class="ln"><b>Bedrock Guardrails</b><i>output safety filters</i></div>
+<div class="ln"><b>Scoping Matrix</b><i>GenAI risk framework</i></div>
+<div class="ln"><b>AI Service Cards</b><i>use &amp; limits docs</i></div>
+<div class="ln"><b>Nova</b><i>Amazon FM family</i></div>
+<div class="ln"><b>Bedrock AgentCore</b><i>AI agent infrastructure</i></div>
+</div>
+
+<div class="block"><h4>SageMaker</h4>
+<div class="ln"><b>SageMaker</b><i>end-to-end ML</i></div>
+<div class="ln"><b>JumpStart</b><i>pre-built models</i></div>
+<div class="ln"><b>Studio</b><i>ML IDE</i></div>
+<div class="ln"><b>Canvas</b><i>no-code ML</i></div>
+<div class="ln"><b>Autopilot</b><i>automatic training/tuning</i></div>
+<div class="ln"><b>Data Wrangler</b><i>visual data prep</i></div>
+<div class="ln"><b>Feature Store</b><i>feature repository</i></div>
+<div class="ln"><b>Pipelines</b><i>ML workflows</i></div>
+<div class="ln"><b>Model Registry</b><i>versioned model catalog</i></div>
+<div class="ln"><b>Clarify</b><i>bias &amp; explainability</i></div>
+<div class="ln"><b>Model Monitor</b><i>drift detection</i></div>
+<div class="ln"><b>Model Dashboard</b><i>fleet overview</i></div>
+<div class="ln"><b>Model Cards</b><i>model documentation</i></div>
+<div class="ln"><b>Role Manager</b><i>ML IAM roles</i></div>
+<div class="ln"><b>Ground Truth</b><i>data labeling</i></div>
+<div class="ln"><b>Augmented AI</b><i>human review</i></div>
+<div class="ln"><b>Batch Transform</b><i>offline inference</i></div>
+<div class="ln"><b>Real-time Inference</b><i>low-latency endpoint</i></div>
+<div class="ln"><b>Async Inference</b><i>queued long jobs</i></div>
+</div>
+
+<div class="block"><h4>Pre-Built AI</h4>
+<div class="ln"><b>Rekognition</b><i>image/video analysis</i></div>
+<div class="ln"><b>Comprehend</b><i>text NLP</i></div>
+<div class="ln"><b>Textract</b><i>document extraction</i></div>
+<div class="ln"><b>Transcribe</b><i>speech-to-text</i></div>
+<div class="ln"><b>Polly</b><i>text-to-speech</i></div>
+<div class="ln"><b>Translate</b><i>translation</i></div>
+<div class="ln"><b>Lex</b><i>chatbots</i></div>
+<div class="ln"><b>Kendra</b><i>enterprise search</i></div>
+<div class="ln"><b>Q Business</b><i>company GenAI assistant</i></div>
+<div class="ln"><b>Personalize</b><i>recommendations</i></div>
+<div class="ln"><b>Forecast</b><i>time-series forecasts</i></div>
+<div class="ln"><b>Fraud Detector</b><i>fraud detection</i></div>
+</div>
+
+<div class="block"><h4>Data &amp; Analytics</h4>
+<div class="ln"><b>S3</b><i>object storage</i></div>
+<div class="ln"><b>Bucket Policies</b><i>S3 access control</i></div>
+<div class="ln"><b>S3 Glacier</b><i>archive storage</i></div>
+<div class="ln"><b>DynamoDB</b><i>serverless NoSQL</i></div>
+<div class="ln"><b>RDS</b><i>managed SQL</i></div>
+<div class="ln"><b>Aurora</b><i>faster cloud SQL</i></div>
+<div class="ln"><b>Redshift</b><i>data warehouse</i></div>
+<div class="ln"><b>DocumentDB</b><i>MongoDB compatible</i></div>
+<div class="ln"><b>Neptune</b><i>graph database</i></div>
+<div class="ln"><b>ElastiCache</b><i>in-memory cache</i></div>
+<div class="ln"><b>OpenSearch</b><i>search &amp; vectors</i></div>
+<div class="ln"><b>QuickSight</b><i>BI dashboards</i></div>
+<div class="ln"><b>Glue</b><i>serverless ETL</i></div>
+<div class="ln"><b>Glue DataBrew</b><i>no-code cleaning</i></div>
+<div class="ln"><b>Lake Formation</b><i>governed data lake</i></div>
+<div class="ln"><b>EMR</b><i>big-data clusters</i></div>
+<div class="ln"><b>Data Exchange</b><i>data marketplace</i></div>
+<div class="ln"><b>ECR</b><i>container registry</i></div>
+</div>
+
+<div class="block"><h4>Compute &amp; Network</h4>
+<div class="ln"><b>EC2</b><i>GPU training instances</i></div>
+<div class="ln"><b>Lambda</b><i>serverless functions</i></div>
+<div class="ln"><b>ECS</b><i>container orchestration</i></div>
+<div class="ln"><b>EKS</b><i>managed Kubernetes</i></div>
+<div class="ln"><b>VPC</b><i>private network</i></div>
+<div class="ln"><b>Transit Gateway</b><i>network hub</i></div>
+<div class="ln"><b>Gateway Endpoints</b><i>private S3/DynamoDB</i></div>
+<div class="ln"><b>VPC Flow Logs</b><i>traffic metadata</i></div>
+<div class="ln"><b>CloudFront</b><i>CDN edge cache</i></div>
+</div>
+
+<div class="block"><h4>Security &amp; Governance</h4>
+<div class="ln"><b>IAM</b><i>who does what</i></div>
+<div class="ln"><b>KMS</b><i>encryption keys</i></div>
+<div class="ln"><b>Secrets Manager</b><i>rotating secrets</i></div>
+<div class="ln"><b>Macie</b><i>PII in S3</i></div>
+<div class="ln"><b>CloudWatch</b><i>metrics, logs, alarms</i></div>
+<div class="ln"><b>CloudTrail</b><i>API audit log</i></div>
+<div class="ln"><b>Config</b><i>config change history</i></div>
+<div class="ln"><b>Inspector</b><i>vulnerability scans</i></div>
+<div class="ln"><b>Trusted Advisor</b><i>best-practice checks</i></div>
+<div class="ln"><b>Artifact</b><i>compliance reports</i></div>
+<div class="ln"><b>Audit Manager</b><i>audit evidence</i></div>
+<div class="ln"><b>Well-Architected Tool</b><i>pillar review</i></div>
+<div class="ln"><b>Budgets</b><i>cost alerts</i></div>
+<div class="ln"><b>Cost Explorer</b><i>visualize spend</i></div>
+</div>
+
+<div class="block"><h4>Prompting</h4>
+<div class="ln"><b>Zero-shot</b><i>no examples</i></div>
+<div class="ln"><b>One-shot</b><i>one example</i></div>
+<div class="ln"><b>Few-shot</b><i>several examples</i></div>
+<div class="ln"><b>Chain of Thought</b><i>step-by-step reasoning</i></div>
+<div class="ln"><b>RAG</b><i>retrieve, then answer</i></div>
+<div class="ln"><b>Embeddings</b><i>meaning as vectors</i></div>
+<div class="ln"><b>Fine-tuning</b><i>retrain on labels</i></div>
+<div class="ln"><b>RLHF</b><i>human preference training</i></div>
+<div class="ln"><b>Temperature</b><i>output randomness</i></div>
+<div class="ln"><b>Top-k / Top-p</b><i>token filtering</i></div>
+<div class="ln"><b>Context Window</b><i>max tokens</i></div>
+</div>
+
+<div class="block"><h4>ML Basics</h4>
+<div class="ln"><b>Supervised</b><i>labeled data</i></div>
+<div class="ln"><b>Unsupervised</b><i>find patterns</i></div>
+<div class="ln"><b>Reinforcement</b><i>reward-driven learning</i></div>
+<div class="ln"><b>Classification</b><i>choose a bucket</i></div>
+<div class="ln"><b>Regression</b><i>guess a number</i></div>
+<div class="ln"><b>Clustering</b><i>data sorts itself</i></div>
+<div class="ln"><b>Overfitting</b><i>memorized, not learned</i></div>
+<div class="ln"><b>Underfitting</b><i>too simple</i></div>
+<div class="ln"><b>Hallucination</b><i>confident nonsense</i></div>
+</div>
+
+<div class="block"><h4>Metrics</h4>
+<div class="ln"><b>Accuracy</b><i>% correct overall</i></div>
+<div class="ln"><b>Precision</b><i>predicted positives right</i></div>
+<div class="ln"><b>Recall</b><i>actual positives found</i></div>
+<div class="ln"><b>F1</b><i>precision-recall balance</i></div>
+<div class="ln"><b>MAE / MAPE</b><i>regression error</i></div>
+<div class="ln"><b>ROUGE</b><i>summary overlap</i></div>
+<div class="ln"><b>BLEU</b><i>translation overlap</i></div>
+<div class="ln"><b>Perplexity</b><i>model surprise, lower-better</i></div>
+<div class="ln"><b>BERTScore</b><i>semantic similarity</i></div>
+</div>
+
+</div>
+
+<p class="footer"><a href="overview.html">Need more? Open the Overview</a> &middot; <a href="https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/aif-01-in-scope-services.html">AIF-C01 In-Scope Services</a></p>
+
+</body>
+</html>

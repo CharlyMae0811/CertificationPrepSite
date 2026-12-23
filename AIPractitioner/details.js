@@ -253,3 +253,54 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// Additional concepts added for quiz coverage
+Object.assign(detailData, {
+  "Foundation Model (FM)": "A large, general-purpose neural network pre-trained on massive diverse datasets (text, code, images). FMs learn broad patterns and can be adapted to many downstream tasks without training from scratch. Adaptation methods: prompting (zero/few-shot), fine-tuning, continued pre-training, RAG. Examples: Claude, Llama, Titan, Nova. For the exam: an FM is NOT task-specific — it's general and adaptable.",
+  "Chain of Thought": "A prompting technique where you ask the model to show its reasoning step-by-step before giving a final answer. Dramatically improves performance on math, logic, and multi-step problems. Example: 'Think step by step before answering.' The model lays out intermediate reasoning, reducing errors. For the exam: chain of thought = step-by-step reasoning, best for math/logic tasks.",
+  "Prompt Templates": "Pre-defined structured formats for model inputs that ensure consistency across uses. A template defines placeholders for variable content while keeping instructions, format requirements, and examples fixed. Benefits: repeatable quality, easier maintenance, team standardization. For the exam: templates = consistent, structured format for repeatable prompts.",
+  "Embeddings": "Numerical vector representations of text, images, or other data. Words with similar meanings have vectors that are close together in the embedding space. Used for: semantic search, RAG retrieval, similarity comparison, clustering. An embedding model takes text input and outputs an array of numbers (e.g., 1536 floats). For the exam: embeddings capture semantic meaning as numbers — the foundation of vector search and RAG.",
+  "RLHF": "Reinforcement Learning from Human Feedback. A training technique used after initial pre-training and instruction tuning. Human raters rank model outputs by quality, then a reward model is trained on these preferences. The LLM is then fine-tuned using RL to maximize the reward model's score. Result: model becomes more helpful, harmless, and honest. For the exam: RLHF aligns model behavior with human preferences.",
+  "Knowledge Cutoff": "Foundation models are trained on data up to a specific date. They have no awareness of events, facts, or changes after that date. This means they can give outdated answers about recent topics. Mitigation: RAG (inject current information at query time) or fine-tuning on recent data. For the exam: knowledge cutoff is a fundamental GenAI limitation — the model doesn't know what happened after training.",
+  "Prompt Injection": "A security attack where malicious input attempts to override the model's system instructions. Types: direct injection (user says 'ignore previous instructions'), indirect injection (hidden instructions in retrieved documents), jailbreaking (persona switches). Mitigations: input validation, Bedrock Guardrails, limiting free-text input, prompt templates with strict structure. For the exam: prompt injection = manipulating the model to bypass its rules.",
+  "Data Leakage": "When information from outside the training set (like test data) inappropriately influences model training, or when sensitive data from training appears in model outputs. Causes artificially inflated evaluation scores. In GenAI: model may memorize and reproduce private training data. Mitigations: strict train/test splits, data anonymization, output monitoring. For the exam: leakage = contamination between what the model should and shouldn't know.",
+  "Structured Data": "Data with a fixed, predictable schema — each record has the same fields. Examples: CSV files, SQL database tables, spreadsheets. Every row has defined columns (ID, name, price, date). Easy to query, filter, and use directly in ML. Contrast with unstructured data which has no fixed format. For the exam: structured = tables with columns and rows, like a CSV or database.",
+  "Unstructured Data": "Data without a predefined schema or organization. Examples: free text (emails, articles), images, audio, video, social media posts. Requires preprocessing (NLP, computer vision) before ML can use it. Makes up ~80% of enterprise data. For the exam: unstructured = raw content without fixed fields — needs processing before ML can use it.",
+  "Feature Selection": "Choosing which input variables (features) to include in a model from all available features. Goals: remove irrelevant/redundant features, reduce overfitting, improve training speed, improve interpretability. Methods: correlation analysis, feature importance scores, domain expertise. Different from feature engineering (which creates new features). For the exam: feature selection = picking the most impactful variables to include.",
+});
+
+// Aliases: renamed flashcard fronts resolve to the same detail panels
+detailData["SageMaker JumpStart"] = detailData["SM JumpStart"];
+detailData["SageMaker Studio"] = detailData["Studio"];
+detailData["SageMaker Canvas"] = detailData["Canvas"];
+detailData["SageMaker Autopilot"] = detailData["Autopilot"];
+detailData["SageMaker Data Wrangler"] = detailData["Data Wrangler"];
+detailData["SageMaker Feature Store"] = detailData["Feature Store"];
+detailData["SageMaker Pipelines"] = detailData["Pipelines"];
+detailData["SageMaker Model Registry"] = detailData["Model Registry"];
+detailData["SageMaker Clarify"] = detailData["Clarify"];
+detailData["SageMaker Model Monitor"] = detailData["Model Monitor"];
+detailData["SageMaker Model Dashboard"] = detailData["Model Dashboard"];
+detailData["SageMaker Model Cards"] = detailData["Model Cards"];
+detailData["SageMaker Role Manager"] = detailData["Role Manager"];
+detailData["SageMaker Ground Truth"] = detailData["Ground Truth"];
+detailData["Amazon Augmented AI (A2I)"] = detailData["Augmented AI (A2I)"];
+detailData["SageMaker Batch Transform"] = detailData["Batch Transform"];
+detailData["SageMaker Real-time Inference"] = detailData["Real-time Inference"];
+detailData["SageMaker Asynchronous Inference"] = detailData["Asynchronous Inference"];
+detailData["Amazon Forecast"] = detailData["Forecast"];
+detailData["VPC Gateway Endpoints"] = detailData["Gateway Endpoints"];
+detailData["Supervised Learning"] = detailData["Supervised"];
+detailData["Unsupervised Learning"] = detailData["Unsupervised"];
+detailData["Semi-supervised Learning"] = detailData["Semi-supervised"];
+detailData["Zero-shot Prompting"] = detailData["Zero-shot"];
+detailData["One-shot Prompting"] = detailData["One-shot"];
+detailData["Few-shot Prompting"] = detailData["Few-shot"];
+detailData["Top-p (Nucleus Sampling)"] = detailData["Top-p (nucleus)"];
+detailData["Top-k Sampling"] = detailData["Top-k"];
+detailData["RAG (Retrieval-Augmented Generation)"] = detailData["RAG"];
+detailData["Inference Latency"] = detailData["Latency"];
+detailData["F1 Score"] = detailData["F1"];
+detailData["MAE (Mean Absolute Error)"] = detailData["MAE"];
+detailData["MAPE (Mean Absolute % Error)"] = detailData["MAPE"];
+detailData["Bias (Responsible AI)"] = detailData["Bias"];

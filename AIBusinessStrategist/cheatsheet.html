@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheat Sheet — AWS AI Business Strategist (AIB-C01)</title>
+<!-- Storage bridge: relays quiz progress between pages on local files
+     (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@page { size: A4; margin: 12mm; }
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  font-size: 8.5pt;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 32px 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 8px 0 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
+h1 {
+  font-family: 'Fraunces', serif; font-size: 26pt; text-align: center;
+  color: var(--ink); font-weight: 300; letter-spacing: -0.5px; margin-bottom: 8px;
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.subtitle {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt;
+  letter-spacing: 0.5px; color: var(--muted); margin-bottom: 30px; line-height: 1.8;
+}
+
+.cols { columns: 3; column-gap: 26px; }
+@media (max-width: 860px) { .cols { columns: 2; } }
+@media (max-width: 560px) { .cols { columns: 1; } }
+
+.block { break-inside: avoid; margin-bottom: 20px; }
+.block h4 {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--hue, var(--accent));
+  border-top: 2px solid var(--hue, var(--accent)); padding-top: 6px; margin-bottom: 5px;
+}
+.block:nth-of-type(6n+1) { --hue: #c75b12; }
+.block:nth-of-type(6n+2) { --hue: #7a7a3d; }
+.block:nth-of-type(6n+3) { --hue: #4a6a8a; }
+.block:nth-of-type(6n+4) { --hue: #8a4a6a; }
+.block:nth-of-type(6n+5) { --hue: #3d7a4a; }
+.block:nth-of-type(6n+6) { --hue: #b08d2a; }
+
+.ln {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 2.5px 1px; border-bottom: 1px dotted var(--line);
+}
+.ln b { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.ln i { font-style: italic; color: #6b6456; text-align: right; }
+
+.footer {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 36px;
+}
+.footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+.footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Burger Navigation */
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+@media print {
+  body { padding: 0; background: white; font-size: 7pt; }
+  body::before { display: none; }
+  .page-meta, .burger-nav { display: none; }
+  .cols { columns: 3; }
+  .block { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<!-- Burger Nav -->
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AWSSolutionsArchitect/index.html" class="nav-link" style="color:var(--muted);">Solutions Architect</a>
+    <a href="../AIPractitioner/index.html" class="nav-link" style="color:var(--muted);">AI Practitioner</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="overview.html" class="nav-link">Overview</a>
+    <a href="cheatsheet.html" class="nav-link active">Cheat Sheet</a>
+    <a href="flashcards.html" class="nav-link">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
+  </div>
+</nav>
+
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> AIB-C01</span>
+  <span>maedler</span>
+</div>
+
+<h1>Cheat <em>Sheet</em></h1>
+
+<div class="cols">
+
+<div class="block"><h4>AWS AI Services</h4>
+<div class="ln"><b>Bedrock</b><i>serverless FM access</i></div>
+<div class="ln"><b>Bedrock Guardrails</b><i>GenAI safety controls</i></div>
+<div class="ln"><b>Knowledge Bases</b><i>managed RAG + citations</i></div>
+<div class="ln"><b>SageMaker AI</b><i>build custom ML</i></div>
+<div class="ln"><b>Amazon Quick</b><i>AI business assistant / BI</i></div>
+</div>
+
+<div class="block"><h4>Frameworks</h4>
+<div class="ln"><b>AWS CAF</b><i>plan &amp; scale adoption</i></div>
+<div class="ln"><b>Shared Responsibility</b><i>AWS: cloud; you: data+use</i></div>
+<div class="ln"><b>Responsible AI Lens</b><i>governance best practices</i></div>
+<div class="ln"><b>ISO/IEC 23053</b><i>describes AI systems</i></div>
+<div class="ln"><b>ISO/IEC 42001</b><i>manages AI (certifiable)</i></div>
+</div>
+
+<div class="block"><h4>Pricing &amp; Cost</h4>
+<div class="ln"><b>Consumption</b><i>per token</i></div>
+<div class="ln"><b>Instance</b><i>per compute hour</i></div>
+<div class="ln"><b>Seat</b><i>per user/month</i></div>
+<div class="ln"><b>Pricing Calculator</b><i>estimate before</i></div>
+<div class="ln"><b>Cost Explorer</b><i>track after</i></div>
+<div class="ln"><b>Savings Plans</b><i>commit &amp; save (stable load)</i></div>
+<div class="ln"><b>Marketplace</b><i>buy/partner catalog</i></div>
+</div>
+
+<div class="block"><h4>Fundamentals</h4>
+<div class="ln"><b>AI ⊃ ML ⊃ GenAI</b><i>nested subsets</i></div>
+<div class="ln"><b>Training</b><i>learns (one-time cost)</i></div>
+<div class="ln"><b>Inference</b><i>runs (ongoing cost)</i></div>
+<div class="ln"><b>Structured</b><i>tables, schema</i></div>
+<div class="ln"><b>Unstructured</b><i>docs, audio, ~80%</i></div>
+<div class="ln"><b>Data Quality</b><i>#1 outcome driver</i></div>
+</div>
+
+<div class="block"><h4>GenAI Techniques</h4>
+<div class="ln"><b>Prompting</b><i>cheapest lever</i></div>
+<div class="ln"><b>RAG</b><i>current knowledge, no retrain</i></div>
+<div class="ln"><b>Fine-tuning</b><i>behavior/style, costly</i></div>
+<div class="ln"><b>Tokens</b><i>drive consumption cost</i></div>
+<div class="ln"><b>Context window</b><i>working memory limit</i></div>
+</div>
+
+<div class="block"><h4>Solution Types</h4>
+<div class="ln"><b>Rules</b><i>deterministic → no AI</i></div>
+<div class="ln"><b>AI</b><i>variable, unstructured</i></div>
+<div class="ln"><b>Agents</b><i>autonomy + tool use + orchestration</i></div>
+<div class="ln"><b>Drift</b><i>models degrade — monitor</i></div>
+<div class="ln"><b>Shadow AI</b><i>classify: approved/blocked/evaluating</i></div>
+</div>
+
+<div class="block"><h4>Strategy</h4>
+<div class="ln"><b>Use cases</b><i>value × feasibility</i></div>
+<div class="ln"><b>Build</b><i>core differentiator + talent</i></div>
+<div class="ln"><b>Buy</b><i>commodity, fast</i></div>
+<div class="ln"><b>Partner</b><i>fills capability gaps</i></div>
+<div class="ln"><b>Portfolio</b><i>scale / pause / terminate</i></div>
+<div class="ln"><b>No-AI answer</b><i>deterministic, thin data</i></div>
+</div>
+
+<div class="block"><h4>Value &amp; ROI</h4>
+<div class="ln"><b>KPIs</b><i>tangible + intangible</i></div>
+<div class="ln"><b>Baseline</b><i>measure BEFORE deploying</i></div>
+<div class="ln"><b>ROI</b><i>full benefits / full costs</i></div>
+<div class="ln"><b>Leading indicators</b><i>adoption, usage, acceptance</i></div>
+<div class="ln"><b>Advantage</b><i>proprietary data + feedback loops</i></div>
+</div>
+
+<div class="block"><h4>Responsible AI</h4>
+<div class="ln"><b>Dimensions</b><i>fair, explainable, private, safe, transparent, robust</i></div>
+<div class="ln"><b>Tradeoffs</b><i>high stakes → principles win</i></div>
+<div class="ln"><b>By design</b><i>at planning, not retrofit</i></div>
+<div class="ln"><b>Oversight</b><i>human-in-loop for high stakes</i></div>
+<div class="ln"><b>Hallucination</b><i>confident falsehood — ground it</i></div>
+</div>
+
+<div class="block"><h4>Governance</h4>
+<div class="ln"><b>Structure</b><i>cross-functional + accountable</i></div>
+<div class="ln"><b>EU AI Act</b><i>risk-tiered obligations</i></div>
+<div class="ln"><b>Risk classification</b><i>tier by impact/audience/regulation</i></div>
+<div class="ln"><b>Bias</b><i>whole lifecycle — monitor drift</i></div>
+<div class="ln"><b>IP risk</b><i>policies + indemnification</i></div>
+</div>
+
+<div class="block"><h4>Readiness</h4>
+<div class="ln"><b>Dimensions</b><i>leadership, data, culture, infra, governance</i></div>
+<div class="ln"><b>Maturity</b><i>experiment → adopt → scale → transform</i></div>
+<div class="ln"><b>Gaps</b><i>people, process, tech, governance</i></div>
+<div class="ln"><b>Silos</b><i>data that can't join kills use cases</i></div>
+<div class="ln"><b>Ownership</b><i>named data owners + sharing</i></div>
+</div>
+
+<div class="block"><h4>Change &amp; Scaling</h4>
+<div class="ln"><b>Sponsorship</b><i>active execs + champions</i></div>
+<div class="ln"><b>Teams</b><i>business + tech + legal</i></div>
+<div class="ln"><b>Communication</b><i>transparent role impact</i></div>
+<div class="ln"><b>Culture</b><i>safety, wins, involvement</i></div>
+<div class="ln"><b>Workforce</b><i>literacy + POCs + hackathons</i></div>
+<div class="ln"><b>Phases</b><i>envision → experiment → launch → scale</i></div>
+<div class="ln"><b>COE</b><i>hub-and-spoke standards</i></div>
+<div class="ln"><b>Pilot→prod</b><i>ops readiness, not accuracy</i></div>
+</div>
+
+</div>
+
+<p class="footer"><a href="overview.html">Need more? Open the Overview</a> &middot; <a href="https://docs.aws.amazon.com/aws-certification/latest/ai-business-strategist-01/aib-01-in-scope-services.html">AIB-C01 In-Scope Services</a></p>
+
+</body>
+</html>

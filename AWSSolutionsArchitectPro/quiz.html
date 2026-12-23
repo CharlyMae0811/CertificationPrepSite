@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Me — AWS Solutions Architect</title>
+<!-- Storage bridge: shares quiz progress across pages in every browser,
+     including Firefox on local files (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--paper);
+  min-height: 100vh; padding: 32px 20px;
+  display: flex; flex-direction: column; align-items: center; color: var(--ink);
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  width: 600px; max-width: 92vw; margin-bottom: 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+h1 {
+  font-family: 'Fraunces', serif; font-weight: 300; font-size: 26pt;
+  letter-spacing: -0.5px; color: var(--ink);
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.page-sub {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.controls-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px;
+  padding: 12px 20px; background: rgba(255,255,255,0.6);
+  border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.controls-bar select {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500; color: var(--ink);
+  letter-spacing: 0.5px;
+  padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer;
+}
+.controls-bar select:hover { border-color: var(--accent); }
+.src-group { display: flex; align-items: center; gap: 6px; }
+.src-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted);
+}
+.src-chip {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);
+  background: #fff; border: 1px dashed var(--line);
+  padding: 7px 10px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+}
+.src-chip.on { color: var(--accent); border: 1px solid var(--accent); background: rgba(199,91,18,0.07); }
+.src-chip:hover { border-color: var(--accent); }
+.ctrl-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+}
+.ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+.score {
+  font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--accent);
+}
+
+.quiz-card {
+  width: 600px; max-width: 92vw;
+  background: #fff;
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+  padding: 28px; margin-bottom: 16px; position: relative;
+}
+.q-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7.5pt; font-weight: 500; color: var(--accent); text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 10px;
+}
+.q-text { font-size: 11pt; font-weight: 600; color: var(--ink); line-height: 1.5; margin-bottom: 18px; }
+.q-options { display: flex; flex-direction: column; gap: 8px; }
+.q-option {
+  padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
+  background: #fff; cursor: pointer; font-size: 10pt; color: #4a453c;
+  transition: all 0.15s; line-height: 1.4; display: flex; align-items: center; gap: 8px;
+}
+.q-option:hover { border-color: var(--accent); }
+.q-option.selected { border-color: var(--ink); background: rgba(199,91,18,0.04); }
+.q-option.correct { border-color: #3d7a4a; background: rgba(61,122,74,0.08); color: #3d7a4a; }
+.q-option.wrong { border-color: #b5442a; background: rgba(181,68,42,0.07); color: #b5442a; }
+.q-option.disabled { pointer-events: none; }
+.q-option .checkbox {
+  width: 16px; height: 16px; border: 1px solid var(--line); border-radius: 4px;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10pt;
+}
+.q-option.selected .checkbox { border-color: var(--ink); color: var(--ink); }
+.q-option.correct .checkbox { border-color: #3d7a4a; color: #3d7a4a; }
+.q-option.wrong .checkbox { border-color: #b5442a; color: #b5442a; }
+
+.submit-btn {
+  display: none; margin-top: 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--paper);
+  background: var(--ink); border: 1px solid var(--ink);
+  padding: 9px 20px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
+}
+.submit-btn:hover { background: var(--accent); border-color: var(--accent); }
+.submit-btn.visible { display: inline-block; }
+
+.q-explanation {
+  display: none; margin-top: 14px; padding: 12px; border-radius: 8px;
+  background: var(--paper); border: 1px solid var(--line);
+  font-size: 9pt; color: #4a453c; line-height: 1.6;
+}
+.q-explanation.visible { display: block; }
+.q-explanation b { color: var(--accent); }
+
+.bookmark-btn {
+  position: absolute; top: 12px; right: 14px;
+  font-size: 16pt; color: var(--line); background: none; border: none;
+  cursor: pointer; transition: color 0.15s, transform 0.15s; line-height: 1;
+}
+.bookmark-btn:hover { color: var(--accent); transform: scale(1.15); }
+.bookmark-btn.active { color: var(--accent); }
+
+.next-btn {
+  display: none; margin-top: 16px;
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--paper);
+  background: var(--ink); border: 1px solid var(--ink);
+  padding: 10px 24px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
+}
+.next-btn:hover { background: var(--accent); border-color: var(--accent); }
+.next-btn.visible { display: inline-block; }
+
+.result-bar {
+  display: none; width: 600px; max-width: 92vw; text-align: center; padding: 20px;
+  background: #fff; border-radius: 10px;
+  border: 1px solid var(--line); box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.result-bar.visible { display: block; }
+.result-bar h2 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 16pt; color: var(--ink); margin-bottom: 6px; }
+.result-bar p { font-size: 10pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AIPractitioner/index.html" class="nav-link" style="color:var(--muted);">AI Practitioner</a>
+    <a href="../AIBusinessStrategist/index.html" class="nav-link" style="color:var(--muted);">AI Business Strategist</a>
+    <a href="../AWSSolutionsArchitect/index.html" class="nav-link" style="color:var(--muted);">SA Associate</a>
+    <a href="../AWSSolutionsArchitect/index.html" class="nav-link" style="color:var(--muted);">SA Associate</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="quiz.html" class="nav-link active">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
+  </div>
+</nav>
+
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> SAP-C02</span>
+  <span>maedler</span>
+</div>
+
+<h1 style="margin-bottom:4px;">Quiz <em>Me</em></h1>
+<p class="page-sub" style="margin-bottom:24px;">Multiple-choice exam-style questions</p>
+
+<div class="controls-bar">
+  <select id="sectionFilter" data-noun="topics" onchange="startQuiz()">
+    <option value="all">All Questions</option>
+    <option value="services" data-members="s1,s2,s3,s4,s5,s6,s7,s8,s9">All Services (1-9)</option>
+    <option value="concepts">Concepts</option>
+    <option value="s1">1. Compute</option>
+    <option value="s2">2. Storage</option>
+    <option value="s3">3. Networking &amp; CDN</option>
+    <option value="s4">4. Databases</option>
+    <option value="s5">5. Security &amp; Identity</option>
+    <option value="s6">6. High Availability</option>
+    <option value="s7">7. Cost Optimization</option>
+    <option value="s8">8. App Integration &amp; Serverless</option>
+    <option value="s9">9. Analytics &amp; Monitoring</option>
+  </select>
+  <select id="domainFilter" data-noun="domains" onchange="startQuiz()">
+    <option value="all">All Domains</option>
+    <option value="d1">D1: Organizational Complexity (26%)</option>
+    <option value="d2">D2: Design for New Solutions (29%)</option>
+    <option value="d3">D3: Continuous Improvement (25%)</option>
+    <option value="d4">D4: Migration &amp; Modernization (20%)</option>
+  </select>
+  <select id="formatFilter" data-noun="types" onchange="startQuiz()">
+    <option value="all">All Types</option>
+    <option value="signal">Exam Signals</option>
+    <option value="mc">Multiple Choice</option>
+    <option value="multi">Multi-Select</option>
+    <option value="order">Drag &amp; Drop / Matching</option>
+  </select>
+  <select id="modeFilter" onchange="startQuiz()">
+    <option value="all">All (random)</option>
+    <option value="unseen">Unseen only</option>
+    <option value="bookmarked">Bookmarked</option>
+    <option value="common-wrong">Common wrong (&gt;50% wrong)</option>
+    <option value="any-mistakes">Any mistakes</option>
+    <option value="recent-mistakes">Recent mistakes (last 20)</option>
+  </select>
+  <span class="src-group">
+    <span class="src-label">Sources:</span>
+    <button class="src-chip on" id="src-aws" onclick="toggleSource('aws')">AWS Practice</button>
+    <button class="src-chip on" id="src-ai" onclick="toggleSource('ai')">AI Generated</button>
+    <button class="src-chip on" id="src-dojo" onclick="toggleSource('dojo')">Dojo</button>
+    <button class="src-chip on" id="src-udemy" onclick="toggleSource('udemy')">Udemy</button>
+  </span>
+  <button class="ctrl-btn" onclick="startQuiz()">Restart</button>
+  <span class="score" id="score">0 / 0</span>
+</div>
+
+<div class="quiz-card" id="quizCard">
+  <div class="q-tag" id="qTag"></div>
+  <button class="bookmark-btn" id="bookmarkBtn" onclick="toggleBookmark()">&#9734;</button>
+  <div class="q-text" id="qText"></div>
+  <div class="q-options" id="qOptions"></div>
+  <button class="submit-btn" id="submitBtn" onclick="submitMulti()">Submit Answer</button>
+  <div class="q-explanation" id="qExplanation"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+</div>
+
+<div class="result-bar" id="resultBar">
+  <h2 id="resultTitle"></h2>
+  <p id="resultDesc"></p>
+  <button class="ctrl-btn" style="margin-top:14px;" onclick="startQuiz()">Try Again</button>
+</div>
+
+<script src="quiz-data.js"></script>
+<script src="duplicates.js"></script>
+<script src="curated.js"></script>
+<script src="question-keys.js"></script>
+<script src="match-board.js"></script>
+<script>
+const sectionLabels = {
+  s1:"Compute", s2:"Storage", s3:"Networking", s4:"Databases",
+  s5:"Security", s6:"HA & Resilience", s7:"Cost", s8:"Integration", s9:"Analytics",
+  concepts:"Concepts"
+};
+const domainLabels = {d1:"D1: Org Complexity", d2:"D2: New Solutions", d3:"D3: Continuous Improvement", d4:"D4: Migration & Modernization"};
+
+let deck = [];
+let currentIdx = 0;
+let correctCount = 0;
+let answered = false;
+let shuffledOptions = [];
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function shuffleQuestion(q) {
+  const type = q.type || 'single';
+  if (type === 'order') return { options: [...q.options], correct: q.correct };
+  if (type === 'match') {
+    // Shuffle the draggable blocks; remap correct[promptIdx] to the new indices
+    const idx = q.options.map((_, i) => i);
+    shuffle(idx);
+    return { options: idx.map(i => q.options[i]), correct: q.correct.map(c => idx.indexOf(c)) };
+  }
+  const indices = q.options.map((_, i) => i);
+  shuffle(indices);
+  const newOptions = indices.map(i => q.options[i]);
+  let newCorrect;
+  if (type === 'multi') {
+    const correctSet = Array.isArray(q.correct) ? q.correct : [q.correct];
+    newCorrect = correctSet.map(c => indices.indexOf(c));
+  } else {
+    newCorrect = indices.indexOf(q.correct);
+  }
+  return { options: newOptions, correct: newCorrect };
+}
+
+// Question source toggles (AWS Practice / AI Generated / Dojo).
+// Questions without an explicit source flag are treated as AI generated.
+const SRC_KEY = 'sapSourceToggles';
+function getSrcToggles() {
+  return Object.assign({aws:true, ai:true, dojo:true, udemy:true}, JSON.parse(localStorage.getItem(SRC_KEY) || '{}'));
+}
+function sourceAllowed(q) {
+  if (window.CertPrepStudy && !CertPrepStudy.allowedByRepetition(q)) return false;
+  return getSrcToggles()[q.source || 'ai'] !== false;
+}
+
+// Classify a question's format: exam signal, drag & drop / matching, multi-select, or plain multiple choice
+function questionType(q) {
+  if (q.type === 'order' || q.type === 'match' || q.q?.startsWith('Match each')) return 'order';
+  if (q.q?.startsWith('Exam signal:') || q.related === 'Exam Signals') return 'signal';
+  if (q.type === 'multi') return 'multi';
+  return 'mc';
+}
+
+// Match questions keep their full text as the identity key (history/bookmarks),
+// but on screen we show only the instruction — the prompts render as drop rows.
+function matchInstruction(q) {
+  const cut = q.q.search(/:\s*\(1\)/);
+  return cut > 0 ? q.q.slice(0, cut) + ':' : q.q;
+}
+function renderSrcChips() {
+  const t = getSrcToggles();
+  ['aws','ai','dojo','udemy'].forEach(s => {
+    const el = document.getElementById('src-' + s);
+    if (el) el.classList.toggle('on', t[s] !== false);
+  });
+}
+function toggleSource(s) {
+  const t = getSrcToggles();
+  t[s] = !t[s];
+  localStorage.setItem(SRC_KEY, JSON.stringify(t));
+  renderSrcChips();
+  startQuiz();
+}
+
+// Topic / domain / format filters are checkbox lists (multi-select.js); any combination works.
+function filterAllows(id, value) {
+  if (window.MultiSelect) return MultiSelect.allows(id, value);
+  const el = document.getElementById(id);
+  return !el || el.value === 'all' || el.value === value;
+}
+
+function startQuiz() {
+  const mode = document.getElementById('modeFilter').value;
+
+  // Topic, domain and question-type filters: any combination
+  let pool = quizQuestions.filter(sourceAllowed);
+  pool = pool.filter(q => filterAllows('sectionFilter', q.section));
+  pool = pool.filter(q => filterAllows('domainFilter', q.domain));
+  pool = pool.filter(q => filterAllows('formatFilter', questionType(q)));
+
+  // Mode filters
+  const history = JSON.parse(localStorage.getItem('sapQuizHistory') || '{}');
+  const bookmarks = JSON.parse(localStorage.getItem('sapQuizBookmarks') || '[]');
+
+  if (mode === 'unseen') pool = pool.filter(q => !history[qKeyOf(q)]);
+  else if (mode === 'bookmarked') pool = pool.filter(q => bookmarks.includes(qKeyOf(q)));
+  else if (mode === 'common-wrong') pool = pool.filter(q => { const h = history[qKeyOf(q)]; return h && h.wrong > h.correct; });
+  else if (mode === 'any-mistakes') pool = pool.filter(q => { const h = history[qKeyOf(q)]; return h && h.wrong > 0; });
+  else if (mode === 'recent-mistakes') {
+    const recent = JSON.parse(localStorage.getItem('sapRecentMistakes') || '[]');
+    pool = pool.filter(q => recent.includes(qKeyOf(q)));
+  }
+
+  pool = CertPrepStudy.filterUnmastered('sap', pool);
+  deck = shuffle(pool);
+  shuffledOptions = deck.map(q => shuffleQuestion(q));
+  currentIdx = 0;
+  correctCount = 0;
+  answered = false;
+
+  if (deck.length === 0) {
+    document.getElementById('quizCard').style.display = 'none';
+    document.getElementById('resultTitle').textContent = 'No questions match';
+    document.getElementById('resultDesc').textContent = 'Adjust the filters or enable more question sources above.';
+    document.getElementById('resultBar').classList.add('visible');
+    return;
+  }
+
+  document.getElementById('resultBar').classList.remove('visible');
+  document.getElementById('quizCard').style.display = 'block';
+  updateScore();
+  showQuestion();
+}
+
+function updateScore() {
+  document.getElementById('score').textContent = correctCount + ' / ' + Math.min(currentIdx + 1, deck.length);
+}
+
+function showQuestion() {
+  if (currentIdx >= deck.length) {
+    document.getElementById('quizCard').style.display = 'none';
+    const pct = deck.length > 0 ? Math.round((correctCount / deck.length) * 100) : 0;
+    document.getElementById('resultTitle').textContent = pct + '% — ' + correctCount + '/' + deck.length;
+    document.getElementById('resultDesc').textContent = pct >= 75 ? 'Looking good!' : 'Keep studying, you\'ll get there.';
+    document.getElementById('resultBar').classList.add('visible');
+    return;
+  }
+
+  answered = false;
+  const q = deck[currentIdx];
+  const s = shuffledOptions[currentIdx];
+  const type = q.type || 'single';
+
+  document.getElementById('qTag').textContent = (sectionLabels[q.section] || '') + (q.domain ? ' · ' + domainLabels[q.domain] : '');
+  document.getElementById('qText').textContent = type === 'match' ? matchInstruction(q) : q.q;
+  document.getElementById('qExplanation').classList.remove('visible');
+  document.getElementById('nextBtn').classList.remove('visible');
+  document.getElementById('submitBtn').classList.toggle('visible', type === 'multi' || type === 'match');
+
+  // Bookmark state
+  const bookmarks = JSON.parse(localStorage.getItem('sapQuizBookmarks') || '[]');
+  const qKey = qKeyOf(q);
+  document.getElementById('bookmarkBtn').innerHTML = bookmarks.includes(qKey) ? '&#9733;' : '&#9734;';
+  document.getElementById('bookmarkBtn').classList.toggle('active', bookmarks.includes(qKey));
+
+  const container = document.getElementById('qOptions');
+  container.innerHTML = '';
+
+  if (type === 'match') {
+    matchState = q.prompts.map(() => -1);
+    matchBoard = buildMatchBoard(container, q.prompts, s.options, matchState);
+  } else if (type === 'multi') {
+    s.options.forEach((opt, i) => {
+      const div = document.createElement('div');
+      div.className = 'q-option';
+      div.innerHTML = '<span class="checkbox"></span><span>' + opt + '</span>';
+      div.onclick = () => { if (!answered) { div.classList.toggle('selected'); div.querySelector('.checkbox').textContent = div.classList.contains('selected') ? '✓' : ''; } };
+      container.appendChild(div);
+    });
+  } else {
+    s.options.forEach((opt, i) => {
+      const div = document.createElement('div');
+      div.className = 'q-option';
+      div.innerHTML = '<span class="checkbox"></span><span>' + opt + '</span>';
+      div.onclick = () => { if (!answered) selectAnswer(i); };
+      container.appendChild(div);
+    });
+  }
+}
+
+function selectAnswer(idx) {
+  answered = true;
+  const q = deck[currentIdx];
+  const s = shuffledOptions[currentIdx];
+  const correctIdx = s.correct;
+  const options = document.querySelectorAll('.q-option');
+
+  options.forEach((opt, i) => {
+    opt.classList.add('disabled');
+    if (i === correctIdx) opt.classList.add('correct');
+    if (i === idx && i !== correctIdx) opt.classList.add('wrong');
+    if (i === idx) opt.classList.add('selected');
+    opt.querySelector('.checkbox').textContent = i === correctIdx ? '✓' : (i === idx ? '✗' : '');
+  });
+
+  const isCorrect = idx === correctIdx;
+  if (isCorrect) correctCount++;
+  recordAnswer(q, isCorrect);
+  showExplanation(q);
+}
+
+let matchState = null;
+let matchBoard = null;
+
+function submitMatch() {
+  if (!matchBoard.isComplete()) return; // every block must be placed first
+  answered = true;
+  const q = deck[currentIdx];
+  const s = shuffledOptions[currentIdx];
+  const isCorrect = s.correct.every((c, i) => matchState[i] === c);
+  matchBoard.markResults(s.correct);
+  if (isCorrect) correctCount++;
+  recordAnswer(q, isCorrect);
+  showExplanation(q);
+  document.getElementById('submitBtn').classList.remove('visible');
+}
+
+function submitMulti() {
+  if ((deck[currentIdx].type || 'single') === 'match') return submitMatch();
+  answered = true;
+  const q = deck[currentIdx];
+  const s = shuffledOptions[currentIdx];
+  const correctSet = Array.isArray(s.correct) ? s.correct : [s.correct];
+  const options = document.querySelectorAll('.q-option');
+  const selected = [];
+  options.forEach((opt, i) => { if (opt.classList.contains('selected')) selected.push(i); });
+
+  const isCorrect = correctSet.length === selected.length && correctSet.every(c => selected.includes(c));
+  options.forEach((opt, i) => {
+    opt.classList.add('disabled');
+    if (correctSet.includes(i)) opt.classList.add('correct');
+    if (selected.includes(i) && !correctSet.includes(i)) opt.classList.add('wrong');
+  });
+
+  if (isCorrect) correctCount++;
+  recordAnswer(q, isCorrect);
+  showExplanation(q);
+  document.getElementById('submitBtn').classList.remove('visible');
+}
+
+function recordAnswer(q, isCorrect) {
+  const history = JSON.parse(localStorage.getItem('sapQuizHistory') || '{}');
+  const qKey = qKeyOf(q);
+  if (!history[qKey]) history[qKey] = {correct:0, wrong:0, section:q.section, group:q.group, related:q.related};
+  if (isCorrect) history[qKey].correct++;
+  else history[qKey].wrong++;
+  localStorage.setItem('sapQuizHistory', JSON.stringify(history));
+
+  // Timestamped event log (powers the Progress charts in History)
+  const events = JSON.parse(localStorage.getItem('sapQuizEvents') || '[]');
+  events.push({t: Date.now(), ok: isCorrect, section: q.section, domain: q.domain, k: qKey});
+  localStorage.setItem('sapQuizEvents', JSON.stringify(events));
+  CertPrepStudy.onAnswer(q, isCorrect);
+
+  // Also record into the active session (subset history)
+  let sessions = JSON.parse(localStorage.getItem('sapQuizSessions') || '[]');
+  if (sessions.length === 0) {
+    sessions.push({name:'Session 1', started:new Date().toISOString(), history:{}});
+  }
+  const sess = sessions[sessions.length - 1];
+  if (!sess.history[qKey]) sess.history[qKey] = {correct:0, wrong:0, section:q.section, group:q.group, related:q.related};
+  if (isCorrect) sess.history[qKey].correct++;
+  else sess.history[qKey].wrong++;
+  localStorage.setItem('sapQuizSessions', JSON.stringify(sessions));
+
+  if (!isCorrect) {
+    const recent = JSON.parse(localStorage.getItem('sapRecentMistakes') || '[]');
+    recent.unshift(qKey);
+    localStorage.setItem('sapRecentMistakes', JSON.stringify(recent.slice(0, 20)));
+  }
+  updateScore();
+}
+
+function showExplanation(q) {
+  if (q.explanation) {
+    document.getElementById('qExplanation').innerHTML = '<b>Explanation:</b> ' + q.explanation;
+    document.getElementById('qExplanation').classList.add('visible');
+  }
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function nextQuestion() {
+  currentIdx++;
+  showQuestion();
+}
+
+function toggleBookmark() {
+  const q = deck[currentIdx];
+  if (!q) return;
+  const qKey = qKeyOf(q);
+  let bookmarks = JSON.parse(localStorage.getItem('sapQuizBookmarks') || '[]');
+  const idx = bookmarks.indexOf(qKey);
+  if (idx > -1) bookmarks.splice(idx, 1);
+  else bookmarks.push(qKey);
+  localStorage.setItem('sapQuizBookmarks', JSON.stringify(bookmarks));
+  document.getElementById('bookmarkBtn').innerHTML = bookmarks.includes(qKey) ? '&#9733;' : '&#9734;';
+  document.getElementById('bookmarkBtn').classList.toggle('active', bookmarks.includes(qKey));
+}
+
+// Init
+renderSrcChips();
+// Deep link support, e.g. history's "Quiz bookmarked questions" → quiz.html?mode=bookmarked
+const deepMode = new URLSearchParams(location.search).get('mode');
+if (deepMode) {
+  const modeSel = document.getElementById('modeFilter');
+  if ([...modeSel.options].some(o => o.value === deepMode)) modeSel.value = deepMode;
+}
+startQuiz();
+</script>
+<script src="multi-select.js"></script>
+<script>['sectionFilter', 'domainFilter', 'formatFilter'].forEach(function (id) { MultiSelect.enhance(id, function () { startQuiz(); }); });</script>
+<script>CertPrepStudy.mountToggle('sap', function () { startQuiz(); });</script>
+</body>
+</html>

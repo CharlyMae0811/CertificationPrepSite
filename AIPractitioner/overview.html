@@ -1,313 +1,246 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="demo.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Overview — AWS AI Practitioner (AIF-C01)</title>
+<!-- Storage bridge: relays quiz progress between pages on local files
+     (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 @page { size: A4; margin: 14mm; }
 * { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
 
 body {
   font-family: 'Inter', sans-serif;
   font-size: 10pt;
   line-height: 1.55;
-  color: #2e2b3a;
-  background: linear-gradient(160deg, #f0e9fb 0%, #e8f0fc 30%, #fdf0f6 60%, #eee8f8 100%);
-  background-attachment: fixed;
+  color: var(--ink);
+  background: var(--paper);
   padding: 32px 40px;
   max-width: 900px;
   margin: 0 auto;
 }
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
 
-/* Header */
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 8px 0 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
 h1 {
-  font-size: 22pt;
-  text-align: center;
-  color: #4a3b7c;
-  font-weight: 700;
-  margin-bottom: 4px;
+  font-family: 'Fraunces', serif; font-size: 26pt; text-align: center;
+  color: var(--ink); font-weight: 300; letter-spacing: -0.5px; margin-bottom: 8px;
 }
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
 .subtitle {
-  text-align: center;
-  font-size: 9pt;
-  color: #8b7fa3;
-  margin-bottom: 28px;
-  font-weight: 400;
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt;
+  letter-spacing: 0.5px; color: var(--muted); margin-bottom: 28px; line-height: 1.8;
 }
 
-/* Section headers are defined below with collapsible styles */
-
-/* Big section dividers */
 .big-header {
-  font-size: 16pt;
-  font-weight: 700;
-  text-align: center;
-  color: #4a3b7c;
-  margin: 40px 0 8px;
-  padding: 14px 20px;
-  background: rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(255, 255, 255, 0.75);
-  border-radius: 16px;
-  box-shadow: 0 6px 24px rgba(100, 80, 180, 0.1), inset 0 1px 0 rgba(255,255,255,0.7);
-  letter-spacing: 0.5px;
+  font-family: 'Fraunces', serif; font-size: 17pt; font-weight: 600; text-align: center;
+  color: var(--ink); margin: 48px 0 12px; padding: 14px 20px 16px;
+  border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line);
+  letter-spacing: -0.2px;
 }
+.big-header em { font-style: italic; color: var(--accent); }
 
-/* Subcategory — distinct warm pink tag */
 h3 {
-  font-size: 8.2pt;
-  color: #a8527a;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-weight: 700;
-  margin: 16px 0 6px;
-  padding: 4px 10px;
-  background: #fbedf4;
-  border-left: 3px solid #d88aab;
-  border-radius: 0 4px 4px 0;
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 1px; font-weight: 500;
+  margin: 18px 0 6px; padding: 3px 0; border-bottom: 1px solid var(--line);
   display: inline-block;
 }
 
-/* Service items */
 .item {
-  display: grid;
-  grid-template-columns: 185px 1fr;
-  gap: 8px;
-  padding: 7px 12px;
-  margin: 2px 0;
-  border-radius: 6px;
-  align-items: baseline;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  display: grid; grid-template-columns: 185px 1fr; gap: 8px; padding: 7px 12px; margin: 2px 0;
+  border-radius: 6px; align-items: baseline; transition: background 0.15s ease;
+  background: rgba(255,255,255,0.6); border: 1px solid transparent;
 }
-.item:nth-child(odd) { background: #f4f0fa; }
-.item:nth-child(even) { background: #fdfcff; }
-.item:hover { background: #ece4f6; box-shadow: 0 1px 4px rgba(107,127,215,0.12); }
-.item .name {
-  font-weight: 600;
-  color: #5048a0;
-  font-size: 9.5pt;
-}
-.item .desc {
-  color: #3d3650;
-  font-size: 9.5pt;
-}
-.item.new .name { color: #c24d78; }
-.item.new { border-left: 3px solid #e8a0be; }
-.item.new:hover { background: #fdf0f5; }
+.item:hover { background: #fff; border-color: var(--line); }
+.item .name { font-weight: 600; color: var(--ink); font-size: 9.5pt; }
+.item .desc { color: #4a453c; font-size: 9.5pt; }
+
+/* Items from the official in-scope list that were missing from the notes */
+.item.new { border-left: 3px solid var(--accent); }
+.item.new:hover { background: rgba(199,91,18,0.04); }
 .new-badge {
   display: inline-block;
-  font-size: 7pt;
-  color: #c24d78;
-  background: #fce8f0;
-  padding: 1px 5px;
-  border-radius: 3px;
-  font-weight: 700;
-  margin-left: 6px;
-  vertical-align: middle;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 6.5pt; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--accent); background: rgba(199,91,18,0.08);
+  padding: 1px 5px; border-radius: 3px; margin-left: 6px; vertical-align: middle;
 }
 
-/* Concept items (single column, no grid) */
 .concept {
-  padding: 6px 12px;
-  margin: 2px 0;
-  border-radius: 6px;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  padding: 6px 12px; margin: 2px 0; border-radius: 6px; transition: background 0.15s ease;
+  background: rgba(255,255,255,0.6); border: 1px solid transparent;
 }
-.concept:nth-child(odd) { background: #f4f0fa; }
-.concept:nth-child(even) { background: #fdfcff; }
-.concept:hover { background: #ece4f6; box-shadow: 0 1px 4px rgba(107,127,215,0.12); }
-.concept b { color: #5048a0; font-weight: 600; }
+.concept:hover { background: #fff; border-color: var(--line); }
+.concept b { color: var(--ink); font-weight: 600; }
+h2:nth-of-type(6n+1) + .section-content .concept b { color: #a34c0f; }
+h2:nth-of-type(6n+2) + .section-content .concept b { color: #64642f; }
+h2:nth-of-type(6n+3) + .section-content .concept b { color: #3d5a75; }
+h2:nth-of-type(6n+4) + .section-content .concept b { color: #753d59; }
+h2:nth-of-type(6n+5) + .section-content .concept b { color: #326440; }
+h2:nth-of-type(6n+6) + .section-content .concept b { color: #94761f; }
 
-/* Divider */
-.divider {
-  border: none;
-  border-top: 2px solid #e8ddf5;
-  margin: 36px 0;
-}
+.divider { border: none; border-top: 1px solid var(--line); margin: 36px 0; }
 
-/* Toggle button */
 .controls {
-  text-align: center;
-  margin-bottom: 20px;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  padding: 10px 0;
-  background: rgba(240, 233, 251, 0.85);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-radius: 12px;
+  text-align: center; margin-bottom: 20px; position: sticky; top: 0; z-index: 10; padding: 10px 0;
+  background: var(--paper); border-bottom: 1px solid var(--line);
 }
 .toggle-btn {
-  font-family: 'Inter', sans-serif;
-  font-size: 9pt;
-  font-weight: 600;
-  color: #5048a0;
-  background: rgba(255,255,255,0.7);
-  border: 1px solid rgba(180, 160, 220, 0.3);
-  padding: 8px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 8px 18px; border-radius: 8px; cursor: pointer; transition: all 0.2s ease;
 }
-.toggle-btn:hover {
-  background: rgba(180, 160, 220, 0.2);
-  box-shadow: 0 2px 8px rgba(100, 80, 160, 0.12);
-}
+.toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-/* Collapsible sections */
 h2 {
-  font-size: 12.5pt;
-  color: #3d2b6b;
-  font-weight: 700;
-  margin: 28px 0 10px;
-  padding: 10px 18px;
-  background: rgba(180, 160, 220, 0.18);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(100, 80, 160, 0.08), inset 0 1px 0 rgba(255,255,255,0.6);
-  letter-spacing: 0.2px;
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.15s ease;
+  font-family: 'Fraunces', serif; font-size: 13pt; color: var(--ink); font-weight: 600;
+  margin: 28px 0 10px; padding: 10px 18px 10px 16px;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  border-left: 4px solid var(--hue, var(--accent));
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+  cursor: pointer; user-select: none; transition: border-color 0.15s ease, background 0.15s ease;
 }
-h2:hover { background: rgba(180, 160, 220, 0.26); }
-h2::after {
-  content: "▾";
-  float: right;
-  font-size: 10pt;
-  color: #8b7fa3;
-  transition: transform 0.2s ease;
-}
+h2:hover { background: color-mix(in srgb, var(--hue, var(--accent)) 4%, #fff); }
+h2::after { content: "▾"; float: right; font-size: 10pt; color: var(--muted); transition: transform 0.2s ease; }
 h2.collapsed::after { transform: rotate(-90deg); }
 
-.section-content {
-  overflow: hidden;
-  transition: max-height 0.3s ease, opacity 0.2s ease;
-  max-height: 2000px;
-  opacity: 1;
-}
-.section-content.hidden {
-  max-height: 0;
-  opacity: 0;
-  margin: 0;
-}
+/* cycling muted hues per section */
+h2:nth-of-type(6n+1) { --hue: #c75b12; }  /* terracotta */
+h2:nth-of-type(6n+2) { --hue: #7a7a3d; }  /* olive */
+h2:nth-of-type(6n+3) { --hue: #4a6a8a; }  /* slate */
+h2:nth-of-type(6n+4) { --hue: #8a4a6a; }  /* plum */
+h2:nth-of-type(6n+5) { --hue: #3d7a4a; }  /* forest */
+h2:nth-of-type(6n+6) { --hue: #b08d2a; }  /* mustard */
 
-/* Hide descriptions mode */
+/* subcategory tags inherit section hue via sibling order */
+h2:nth-of-type(6n+1) + .section-content h3 { color: #c75b12; border-color: #c75b12; }
+h2:nth-of-type(6n+2) + .section-content h3 { color: #7a7a3d; border-color: #7a7a3d; }
+h2:nth-of-type(6n+3) + .section-content h3 { color: #4a6a8a; border-color: #4a6a8a; }
+h2:nth-of-type(6n+4) + .section-content h3 { color: #8a4a6a; border-color: #8a4a6a; }
+h2:nth-of-type(6n+5) + .section-content h3 { color: #3d7a4a; border-color: #3d7a4a; }
+h2:nth-of-type(6n+6) + .section-content h3 { color: #b08d2a; border-color: #b08d2a; }
+h2:nth-of-type(6n+1) + .section-content .item .name { color: #a34c0f; }
+h2:nth-of-type(6n+2) + .section-content .item .name { color: #64642f; }
+h2:nth-of-type(6n+3) + .section-content .item .name { color: #3d5a75; }
+h2:nth-of-type(6n+4) + .section-content .item .name { color: #753d59; }
+h2:nth-of-type(6n+5) + .section-content .item .name { color: #326440; }
+h2:nth-of-type(6n+6) + .section-content .item .name { color: #94761f; }
+
+.section-content { overflow: hidden; transition: max-height 0.3s ease, opacity 0.2s ease; max-height: 5000px; opacity: 1; }
+.section-content.hidden { max-height: 0; opacity: 0; margin: 0; }
+
 body.names-only .item .desc { display: none; }
 body.names-only .item { grid-template-columns: 1fr auto; padding: 4px 12px; }
 body.names-only .concept { padding: 3px 12px; }
 body.names-only .concept-desc { display: none; }
 
-/* Peek button — appears on hover in names-only mode */
 .peek-btn {
-  display: none;
-  font-family: 'Inter', sans-serif;
-  font-size: 7.5pt;
-  font-weight: 600;
-  color: #7b6bb5;
-  background: rgba(180, 160, 220, 0.15);
-  border: 1px solid rgba(180, 160, 220, 0.3);
-  padding: 2px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
+  display: none; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 2px 8px; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
 }
-.peek-btn:hover { background: rgba(180, 160, 220, 0.3); }
+.peek-btn:hover { border-color: var(--accent); color: var(--accent); }
 body.names-only .item:hover .peek-btn { display: inline-block; }
 body.names-only .concept:hover .peek-btn { display: inline-block; }
 body.names-only .item.peeked { grid-template-columns: 185px 1fr; }
 body.names-only .item.peeked .desc { display: inline; }
-body.names-only .item.peeked .peek-btn { display: inline-block; color: #c24d78; }
+body.names-only .item.peeked .peek-btn { display: inline-block; color: #b5442a; border-color: #b5442a; }
 body.names-only .concept.peeked .concept-desc { display: inline; }
-body.names-only .concept.peeked .peek-btn { display: inline-block; color: #c24d78; }
+body.names-only .concept.peeked .peek-btn { display: inline-block; color: #b5442a; border-color: #b5442a; }
 
-/* More details button and detail panel */
 .more-btn {
-  display: none;
-  font-family: 'Inter', sans-serif;
-  font-size: 7.5pt;
-  font-weight: 600;
-  color: #7b6bb5;
-  background: rgba(180, 160, 220, 0.15);
-  border: 1px solid rgba(180, 160, 220, 0.3);
-  padding: 2px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-  margin-left: 8px;
+  display: none; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 2px 8px; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: all 0.15s ease; margin-left: 8px;
 }
-.more-btn:hover { background: rgba(180, 160, 220, 0.3); }
+.more-btn:hover { border-color: var(--accent); color: var(--accent); }
 .item:hover .more-btn { display: inline-block; }
 .concept:hover .more-btn { display: inline-block; }
-.item.detailed .more-btn { display: inline-block; color: #c24d78; }
-.concept.detailed .more-btn { display: inline-block; color: #c24d78; }
+.item.detailed .more-btn { display: inline-block; color: #b5442a; border-color: #b5442a; }
+.concept.detailed .more-btn { display: inline-block; color: #b5442a; border-color: #b5442a; }
 body.names-only .more-btn { display: none !important; }
 
 .detail-panel {
-  display: none;
-  grid-column: 1 / -1;
-  margin-top: 6px;
-  padding: 10px 14px;
-  background: rgba(255,255,255,0.6);
-  border: 1px solid rgba(180, 160, 220, 0.2);
-  border-radius: 8px;
-  font-size: 9pt;
-  color: #3d3650;
-  line-height: 1.6;
+  display: none; grid-column: 1 / -1; margin-top: 6px; padding: 10px 14px;
+  background: #fff; border: 1px solid var(--line);
+  border-radius: 8px; font-size: 9pt; color: #4a453c; line-height: 1.6;
 }
-.item.detailed .detail-panel,
-.concept.detailed .detail-panel { display: block; }
+.item.detailed .detail-panel, .concept.detailed .detail-panel { display: block; }
 
-/* Footer */
 .footer {
-  text-align: center;
-  font-size: 8pt;
-  color: #9a8db0;
-  margin-top: 24px;
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 40px;
 }
-.footer a { color: #7b6bb5; text-decoration: none; }
-.footer a:hover { text-decoration: underline; }
-
-/* Print */
-@media print {
-  body { padding: 0; background: white; }
-  h2 { page-break-after: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #f4f0fa; backdrop-filter: none; }
-  .big-header { background: #f0ecf8; backdrop-filter: none; }
-  .item, .concept { page-break-inside: avoid; }
-  .item:hover, .concept:hover { background: inherit; box-shadow: none; }
-  .burger-nav { display: none; }
-}
+.footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+.footer a:hover { color: var(--accent); border-color: var(--accent); }
 
 /* Burger Navigation */
 .burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
 .burger-btn {
-  font-size: 20pt; background: rgba(255,255,255,0.7); border: 1px solid rgba(180,160,220,0.3);
-  border-radius: 10px; padding: 4px 12px; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 2px 8px rgba(100,80,160,0.1);
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
 }
-.burger-btn:hover { background: rgba(180,160,220,0.2); }
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
 .nav-menu {
-  display: none; flex-direction: column; gap: 4px; margin-top: 8px;
-  background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(180,160,220,0.3); border-radius: 10px; padding: 8px; box-shadow: 0 4px 16px rgba(100,80,160,0.12);
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
 }
 .nav-menu.open { display: flex; }
 .nav-link {
-  font-family: 'Inter', sans-serif; font-size: 9.5pt; font-weight: 600; color: #5048a0;
-  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: background 0.15s;
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
 }
-.nav-link:hover { background: rgba(180,160,220,0.15); }
-.nav-link.active { background: rgba(180,160,220,0.2); }
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+@media print {
+  body { padding: 0; background: white; }
+  body::before { display: none; }
+  .page-meta { display: none; }
+  h2 { page-break-after: avoid; background: white; box-shadow: none; }
+  .big-header { background: white; }
+  .item, .concept { page-break-inside: avoid; background: white; }
+  .burger-nav { display: none; }
+  .controls { display: none; }
+}
 </style>
 </head>
 <body>
@@ -315,24 +248,39 @@ body.names-only .more-btn { display: none !important; }
 <nav class="burger-nav">
   <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
   <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AWSSolutionsArchitect/index.html" class="nav-link" style="color:var(--muted);">Solutions Architect</a>
+    <a href="../AIBusinessStrategist/index.html" class="nav-link" style="color:var(--muted);">AI Business Strategist</a>
+    <div class="nav-divider"></div>
     <a href="index.html" class="nav-link">Home</a>
     <a href="overview.html" class="nav-link active">Overview</a>
+    <a href="cheatsheet.html" class="nav-link">Cheat Sheet</a>
     <a href="flashcards.html" class="nav-link">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
   </div>
 </nav>
 
-<h1>AWS AI Practitioner (AIF-C01)</h1>
-<p class="subtitle">65 Qs &middot; 90 min &middot; 700/1000 to pass &middot; AI/ML 20% &middot; GenAI 24% &middot; FM Apps 28% &middot; Responsible AI 14% &middot; Security 14%</p>
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> AIF-C01</span>
+  <span>maedler</span>
+</div>
+
+<h1>Over<em>view</em></h1>
+<p class="subtitle">65 Qs &middot; 90 min &middot; 700/1000 to pass<br>AI/ML 20% &middot; GenAI 24% &middot; FM Apps 28% &middot; Responsible AI 14% &middot; Security 14%</p>
 
 <div class="controls">
   <button class="toggle-btn" id="hideAllBtn" onclick="toggleDescriptions()">Hide All Descriptions</button>
   <button class="toggle-btn" id="collapseAllBtn" onclick="collapseAll()">Collapse All Sections</button>
 </div>
 
-<div class="big-header">AWS Services</div>
+<div class="big-header">AWS <em>Services</em></div>
 
 <h2 onclick="toggleSection(this)">1. Foundation Models &amp; GenAI Platforms</h2>
 <div class="section-content">
+<div class="item"><span class="name">Foundation Model (FM)</span><span class="desc">Large general-purpose model pre-trained on diverse data, adaptable to downstream tasks via fine-tuning or prompting</span></div>
 <div class="item"><span class="name">Bedrock</span><span class="desc">Serverless platform to access FMs and build GenAI apps</span></div>
 <div class="item"><span class="name">Bedrock Guardrails</span><span class="desc">Adds safety rules, topic restrictions, and PII filtering to GenAI outputs</span></div>
 <div class="item"><span class="name">GenAI Security Scoping Matrix</span><span class="desc">AWS framework for identifying risks and controls when deploying GenAI systems</span></div>
@@ -444,7 +392,7 @@ body.names-only .more-btn { display: none !important; }
 
 <hr class="divider">
 
-<div class="big-header">Concepts &amp; Theory</div>
+<div class="big-header">Concepts &amp; <em>Theory</em></div>
 
 <h2 onclick="toggleSection(this)">A. GenAI Prompting &amp; Runtime Controls</h2>
 <div class="section-content">
@@ -452,11 +400,15 @@ body.names-only .more-btn { display: none !important; }
 <div class="concept"><b>Zero-shot:</b><span class="concept-desc"> No examples given &mdash; model relies on pre-training alone</span></div>
 <div class="concept"><b>One-shot:</b><span class="concept-desc"> One example provided to guide format/style</span></div>
 <div class="concept"><b>Few-shot:</b><span class="concept-desc"> Multiple examples to demonstrate the desired pattern</span></div>
+<div class="concept"><b>Chain of Thought:</b><span class="concept-desc"> Ask model to show reasoning step-by-step &mdash; improves math/logic tasks</span></div>
+<div class="concept"><b>Prompt Templates:</b><span class="concept-desc"> Consistent, structured format for inputs/outputs &mdash; ensures repeatable quality</span></div>
 <div class="concept"><b>In-context Learning:</b><span class="concept-desc"> Temporary memory &mdash; model uses what's in the prompt, not permanently</span></div>
 <div class="concept"><b>RAG:</b><span class="concept-desc"> Model pulls from a database at query time to ground answers</span></div>
+<div class="concept"><b>Embeddings:</b><span class="concept-desc"> Text/data converted to numerical vectors that capture semantic meaning</span></div>
 <h3>Training-Based Adaptation</h3>
-<div class="concept"><b>Fine-tuning:</b><span class="concept-desc"> Additional training on custom labeled data (permanent)</span></div>
+<div class="concept"><b>Fine-tuning:</b><span class="concept-desc"> Additional training on custom labeled data (permanent change to weights)</span></div>
 <div class="concept"><b>Instruction Tuning:</b><span class="concept-desc"> Training a model to follow commands</span></div>
+<div class="concept"><b>RLHF:</b><span class="concept-desc"> Reinforcement Learning from Human Feedback &mdash; aligns model outputs with human preferences</span></div>
 <div class="concept"><b>Domain Adaptation:</b><span class="concept-desc"> Specializing a general model for a field (law, medicine)</span></div>
 <div class="concept"><b>Continued Pre-training:</b><span class="concept-desc"> More pre-training on unlabeled domain data</span></div>
 <h3>Sampling &amp; Output Controls</h3>
@@ -511,13 +463,19 @@ body.names-only .more-btn { display: none !important; }
 <h3>Responsible AI</h3>
 <div class="concept"><b>Bias:</b><span class="concept-desc"> Systematic errors favoring certain groups</span></div>
 <div class="concept"><b>Fairness:</b><span class="concept-desc"> Equal treatment across demographics</span></div>
-<div class="concept"><b>Explainability:</b><span class="concept-desc"> Understand why a model made a decision</span></div>
+<div class="concept"><b>Explainability:</b><span class="concept-desc"> Understand why a model made a decision (SHAP on AWS)</span></div>
 <div class="concept"><b>Human-in-the-loop:</b><span class="concept-desc"> Humans review/correct model outputs</span></div>
 <div class="concept"><b>Hallucinations:</b><span class="concept-desc"> Model generates plausible but factually incorrect content</span></div>
+<div class="concept"><b>Knowledge Cutoff:</b><span class="concept-desc"> Model only knows training data up to a date &mdash; no awareness of recent events</span></div>
+<div class="concept"><b>Prompt Injection:</b><span class="concept-desc"> Attacker manipulates input to override system instructions or extract data</span></div>
+<div class="concept"><b>Data Leakage:</b><span class="concept-desc"> Training/test data overlap or sensitive info exposed in outputs</span></div>
 <h3>ML Pipeline</h3>
 <div class="concept"><b>Pipeline:</b><span class="concept-desc"> Data &rarr; Features &rarr; Training &rarr; Evaluation &rarr; Deployment</span></div>
 <div class="concept"><b>Data Collection:</b><span class="concept-desc"> Gathering training data (quality &gt; quantity)</span></div>
+<div class="concept"><b>Structured Data:</b><span class="concept-desc"> Fixed schema with defined fields (CSV tables, SQL rows)</span></div>
+<div class="concept"><b>Unstructured Data:</b><span class="concept-desc"> No fixed schema (images, text, audio, video)</span></div>
 <div class="concept"><b>Feature Engineering:</b><span class="concept-desc"> Creating useful inputs from raw data</span></div>
+<div class="concept"><b>Feature Selection:</b><span class="concept-desc"> Choosing which variables most affect the target to include in model</span></div>
 <div class="concept"><b>Hyperparameter Tuning:</b><span class="concept-desc"> Searching for optimal training settings</span></div>
 <div class="concept"><b>Model Evaluation:</b><span class="concept-desc"> Measuring quality on held-out test set</span></div>
 <div class="concept"><b>Model Monitoring:</b><span class="concept-desc"> Watching for drift in production</span></div>

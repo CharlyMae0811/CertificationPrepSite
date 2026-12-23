@@ -1,0 +1,8 @@
+.DS_Store
+*.log
+*.apk
+android-app/build/
+android-app/fonts/
+android-app/local.properties
+android-app/.gradle/
+downloads/

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview — AWS Solutions Architect (SAA-C03)</title>
+<!-- Storage bridge: relays quiz progress between pages on local files
+     (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@page { size: A4; margin: 14mm; }
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  font-size: 10pt;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 32px 40px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 8px 0 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
+h1 {
+  font-family: 'Fraunces', serif; font-size: 26pt; text-align: center;
+  color: var(--ink); font-weight: 300; letter-spacing: -0.5px; margin-bottom: 8px;
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.subtitle {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt;
+  letter-spacing: 0.5px; color: var(--muted); margin-bottom: 28px; line-height: 1.8;
+}
+
+.big-header {
+  font-family: 'Fraunces', serif; font-size: 17pt; font-weight: 600; text-align: center;
+  color: var(--ink); margin: 48px 0 12px; padding: 14px 20px 16px;
+  border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line);
+  letter-spacing: -0.2px;
+}
+.big-header em { font-style: italic; color: var(--accent); }
+
+h3 {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 1px; font-weight: 500;
+  margin: 18px 0 6px; padding: 3px 0; border-bottom: 1px solid var(--line);
+  display: inline-block;
+}
+
+.item {
+  display: grid; grid-template-columns: 185px 1fr; gap: 8px; padding: 7px 12px; margin: 2px 0;
+  border-radius: 6px; align-items: baseline; transition: background 0.15s ease;
+  background: rgba(255,255,255,0.6); border: 1px solid transparent;
+}
+.item:hover { background: #fff; border-color: var(--line); }
+.item .name { font-weight: 600; color: var(--ink); font-size: 9.5pt; }
+.item .desc { color: #4a453c; font-size: 9.5pt; }
+
+.concept {
+  padding: 6px 12px; margin: 2px 0; border-radius: 6px; transition: background 0.15s ease;
+  background: rgba(255,255,255,0.6); border: 1px solid transparent;
+}
+.concept:hover { background: #fff; border-color: var(--line); }
+.concept b { color: var(--ink); font-weight: 600; }
+h2:nth-of-type(6n+1) + .section-content .concept b { color: #a34c0f; }
+h2:nth-of-type(6n+2) + .section-content .concept b { color: #64642f; }
+h2:nth-of-type(6n+3) + .section-content .concept b { color: #3d5a75; }
+h2:nth-of-type(6n+4) + .section-content .concept b { color: #753d59; }
+h2:nth-of-type(6n+5) + .section-content .concept b { color: #326440; }
+h2:nth-of-type(6n+6) + .section-content .concept b { color: #94761f; }
+
+.divider { border: none; border-top: 1px solid var(--line); margin: 36px 0; }
+
+.controls {
+  text-align: center; margin-bottom: 20px; position: sticky; top: 0; z-index: 10; padding: 10px 0;
+  background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.toggle-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 8px 18px; border-radius: 8px; cursor: pointer; transition: all 0.2s ease;
+}
+.toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+h2 {
+  font-family: 'Fraunces', serif; font-size: 13pt; color: var(--ink); font-weight: 600;
+  margin: 28px 0 10px; padding: 10px 18px 10px 16px;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  border-left: 4px solid var(--hue, var(--accent));
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+  cursor: pointer; user-select: none; transition: border-color 0.15s ease, background 0.15s ease;
+}
+h2:hover { background: color-mix(in srgb, var(--hue, var(--accent)) 4%, #fff); }
+h2::after { content: "▾"; float: right; font-size: 10pt; color: var(--muted); transition: transform 0.2s ease; }
+h2.collapsed::after { transform: rotate(-90deg); }
+
+/* cycling muted hues per section */
+h2:nth-of-type(6n+1) { --hue: #c75b12; }  /* terracotta */
+h2:nth-of-type(6n+2) { --hue: #7a7a3d; }  /* olive */
+h2:nth-of-type(6n+3) { --hue: #4a6a8a; }  /* slate */
+h2:nth-of-type(6n+4) { --hue: #8a4a6a; }  /* plum */
+h2:nth-of-type(6n+5) { --hue: #3d7a4a; }  /* forest */
+h2:nth-of-type(6n+6) { --hue: #b08d2a; }  /* mustard */
+
+/* subcategory tags inherit section hue via sibling order */
+h2:nth-of-type(6n+1) + .section-content h3 { color: #c75b12; border-color: #c75b12; }
+h2:nth-of-type(6n+2) + .section-content h3 { color: #7a7a3d; border-color: #7a7a3d; }
+h2:nth-of-type(6n+3) + .section-content h3 { color: #4a6a8a; border-color: #4a6a8a; }
+h2:nth-of-type(6n+4) + .section-content h3 { color: #8a4a6a; border-color: #8a4a6a; }
+h2:nth-of-type(6n+5) + .section-content h3 { color: #3d7a4a; border-color: #3d7a4a; }
+h2:nth-of-type(6n+6) + .section-content h3 { color: #b08d2a; border-color: #b08d2a; }
+h2:nth-of-type(6n+1) + .section-content .item .name { color: #a34c0f; }
+h2:nth-of-type(6n+2) + .section-content .item .name { color: #64642f; }
+h2:nth-of-type(6n+3) + .section-content .item .name { color: #3d5a75; }
+h2:nth-of-type(6n+4) + .section-content .item .name { color: #753d59; }
+h2:nth-of-type(6n+5) + .section-content .item .name { color: #326440; }
+h2:nth-of-type(6n+6) + .section-content .item .name { color: #94761f; }
+
+.section-content { overflow: hidden; transition: max-height 0.3s ease, opacity 0.2s ease; max-height: 5000px; opacity: 1; }
+.section-content.hidden { max-height: 0; opacity: 0; margin: 0; }
+
+body.names-only .item .desc { display: none; }
+body.names-only .item { grid-template-columns: 1fr auto; padding: 4px 12px; }
+body.names-only .concept-desc { display: none; }
+
+.peek-btn {
+  display: none; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 2px 8px; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+}
+.peek-btn:hover { border-color: var(--accent); color: var(--accent); }
+body.names-only .item:hover .peek-btn { display: inline-block; }
+body.names-only .concept:hover .peek-btn { display: inline-block; }
+body.names-only .item.peeked { grid-template-columns: 185px 1fr; }
+body.names-only .item.peeked .desc { display: inline; }
+body.names-only .item.peeked .peek-btn { display: inline-block; color: #b5442a; border-color: #b5442a; }
+body.names-only .concept.peeked .concept-desc { display: inline; }
+body.names-only .concept.peeked .peek-btn { display: inline-block; color: #b5442a; border-color: #b5442a; }
+
+.more-btn {
+  display: none; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 2px 8px; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: all 0.15s ease; margin-left: 8px;
+}
+.more-btn:hover { border-color: var(--accent); color: var(--accent); }
+.item:hover .more-btn { display: inline-block; }
+.concept:hover .more-btn { display: inline-block; }
+.item.detailed .more-btn { display: inline-block; color: #b5442a; border-color: #b5442a; }
+.concept.detailed .more-btn { display: inline-block; color: #b5442a; border-color: #b5442a; }
+body.names-only .more-btn { display: none !important; }
+
+.detail-panel {
+  display: none; grid-column: 1 / -1; margin-top: 6px; padding: 10px 14px;
+  background: #fff; border: 1px solid var(--line);
+  border-radius: 8px; font-size: 9pt; color: #4a453c; line-height: 1.6;
+}
+.item.detailed .detail-panel, .concept.detailed .detail-panel { display: block; }
+
+.footer {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 40px;
+}
+.footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+.footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Burger Navigation */
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+@media print {
+  body { padding: 0; background: white; }
+  body::before { display: none; }
+  .page-meta { display: none; }
+  h2 { page-break-after: avoid; background: white; box-shadow: none; }
+  .big-header { background: white; }
+  .item, .concept { page-break-inside: avoid; background: white; }
+  .burger-nav { display: none; }
+  .controls { display: none; }
+}
+</style>
+</head>
+<body>
+<!-- Burger Nav -->
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AIPractitioner/index.html" class="nav-link" style="color:var(--muted);">AI Practitioner</a>
+    <a href="../AIBusinessStrategist/index.html" class="nav-link" style="color:var(--muted);">AI Business Strategist</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="overview.html" class="nav-link active">Overview</a>
+    <a href="cheatsheet.html" class="nav-link">Cheat Sheet</a>
+    <a href="flashcards.html" class="nav-link">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
+  </div>
+</nav>
+
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> SAA-C03</span>
+  <span>maedler</span>
+</div>
+
+<h1>Over<em>view</em></h1>
+<p class="subtitle">65 Qs &middot; 130 min &middot; 720/1000 to pass<br>Secure 30% &middot; Resilient 26% &middot; High-Performing 24% &middot; Cost-Optimized 20%</p>
+
+<div class="controls">
+  <button class="toggle-btn" id="hideAllBtn" onclick="toggleDescriptions()">Hide All Descriptions</button>
+  <button class="toggle-btn" id="collapseAllBtn" onclick="collapseAll()">Collapse All Sections</button>
+</div>
+
+<div class="big-header">AWS <em>Services</em></div>
+
+<h2 onclick="toggleSection(this)">1. Compute</h2>
+<div class="section-content">
+<h3>Core Compute</h3>
+<div class="item"><span class="name">Amazon EC2</span><span class="desc">Virtual cloud computer. Pick size/OS. Security groups as firewall. User Data script on boot. Placement Groups: Cluster (HPC), Spread (HA), Partition (large systems)</span></div>
+<div class="item"><span class="name">EC2 Instance Families</span><span class="desc">T: burstable. M: general. C: compute. R: memory. X: extreme memory. P/G: GPU. I/D: storage-optimized</span></div>
+<div class="item"><span class="name">EC2 Auto Scaling</span><span class="desc">Autoscale on demand. ASG: min/desired/max. Target Tracking, Step, Scheduled, Predictive. Health Checks replace failed</span></div>
+<h3>Pricing</h3>
+<div class="item"><span class="name">Spot Instances</span><span class="desc">Reduced price, can be reclaimed with 2 min notice. For interruptible jobs</span></div>
+<div class="item"><span class="name">Dedicated Host</span><span class="desc">Physical server for you. BYOL licensing (socket/core visibility)</span></div>
+<div class="item"><span class="name">Dedicated Instance</span><span class="desc">Hardware not shared, but no host control</span></div>
+<h3>Managed &amp; Serverless</h3>
+<div class="item"><span class="name">AWS Lambda</span><span class="desc">Serverless code. Event-driven, pay when run, max 15 min, stateless</span></div>
+<div class="item"><span class="name">AWS Fargate</span><span class="desc">Serverless containers. Specify CPU/RAM, no infra mgmt</span></div>
+<div class="item"><span class="name">Elastic Beanstalk</span><span class="desc">PaaS. Deploy code, handles infra. Full control, no extra charge</span></div>
+<div class="item"><span class="name">AWS Batch</span><span class="desc">Batch jobs at scale. Auto-scales, schedules, finishes on its own</span></div>
+<h3>Containers</h3>
+<div class="item"><span class="name">Amazon ECR</span><span class="desc">Private Docker image storage. Vulnerability scanning</span></div>
+<div class="item"><span class="name">Amazon ECS</span><span class="desc">AWS container orchestration. EC2 or Fargate. Less complex than EKS</span></div>
+<div class="item"><span class="name">Amazon EKS</span><span class="desc">Managed Kubernetes. Open-source, portable, huge ecosystem</span></div>
+<h3>Edge &amp; Hybrid</h3>
+<div class="item"><span class="name">AWS Outposts</span><span class="desc">Physical racks in your data center. For data residency/low-latency on-prem</span></div>
+<div class="item"><span class="name">AWS Wavelength</span><span class="desc">5G-edge for mobile low-latency</span></div>
+<div class="item"><span class="name">VMware Cloud on AWS</span><span class="desc">Run VMware workloads without modification</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">2. Storage</h2>
+<div class="section-content">
+<h3>Object Storage</h3>
+<div class="item"><span class="name">Amazon S3</span><span class="desc">5 TB/object, buckets, 11 9s durability. Lifecycle policies, Object Lock, CRR/SRR, S3 Select</span></div>
+<div class="item"><span class="name">S3 Storage Classes</span><span class="desc">Standard → IA → One Zone-IA → Glacier Instant → Flexible → Deep Archive. Intelligent-Tiering auto-decides</span></div>
+<h3>Block Storage</h3>
+<div class="item"><span class="name">Amazon EBS</span><span class="desc">Persistent fixed-size disk. gp3 (balanced), io2 (guaranteed IOPS), st1 (HDD sequential), sc1 (cheapest)</span></div>
+<div class="item"><span class="name">Instance Store</span><span class="desc">Ephemeral, fast SSD on physical server. Data lost on stop/terminate</span></div>
+<h3>File Storage</h3>
+<div class="item"><span class="name">Amazon EFS</span><span class="desc">Shared file system (NFS, Linux). Auto grows/shrinks. Multiple instances</span></div>
+<div class="item"><span class="name">Amazon FSx</span><span class="desc">Windows (SMB), Lustre (HPC), NetApp (multi-protocol), OpenZFS (Linux)</span></div>
+<h3>Hybrid &amp; Backup</h3>
+<div class="item"><span class="name">Storage Gateway</span><span class="desc">Hybrid bridge. AWS storage as local (File/Volume/Tape). VM + local cache</span></div>
+<div class="item"><span class="name">AWS Backup</span><span class="desc">Centralized backups. Vault Lock (WORM)</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">3. Networking &amp; Content Delivery</h2>
+<div class="section-content">
+<h3>VPC &amp; Subnets</h3>
+<div class="item"><span class="name">Amazon VPC</span><span class="desc">Isolated private network. Public/private subnets. Route tables, NACLs (stateless, allow/deny)</span></div>
+<div class="item"><span class="name">Internet Gateway</span><span class="desc">Door to public internet from VPC</span></div>
+<div class="item"><span class="name">NAT Gateway</span><span class="desc">Private subnet → internet (one-way out). Not reachable from outside</span></div>
+<div class="item"><span class="name">VPC Endpoints</span><span class="desc">Access AWS services without internet. Gateway (S3/DynamoDB, free) or Interface/PrivateLink (all else)</span></div>
+<div class="item"><span class="name">VPC Peering</span><span class="desc">Connect two VPCs directly. Not transitive</span></div>
+<h3>Connectivity</h3>
+<div class="item"><span class="name">AWS Direct Connect</span><span class="desc">Private physical cable to AWS. Consistent, low-latency. Weeks to set up. Not encrypted</span></div>
+<div class="item"><span class="name">Site-to-Site VPN</span><span class="desc">Encrypted tunnel over internet. Cheaper/faster than Direct Connect. Also used as DC backup</span></div>
+<div class="item"><span class="name">Transit Gateway</span><span class="desc">Central hub for multiple VPCs/VPNs/Direct Connect. Hub-and-spoke vs point-to-point</span></div>
+<div class="item"><span class="name">AWS Client VPN</span><span class="desc">Managed VPN for individual users to connect to VPC</span></div>
+<h3>Content Delivery &amp; DNS</h3>
+<div class="item"><span class="name">CloudFront</span><span class="desc">CDN. 400+ edge locations. HTTPS default. Signed URLs/Cookies. OAC. Lambda@Edge (auth, resize)</span></div>
+<div class="item"><span class="name">Route 53</span><span class="desc">DNS + health checks. Simple, Weighted, Latency, Failover, Geolocation (rules), Geoproximity (nearest+bias), Multi-value</span></div>
+<div class="item"><span class="name">Global Accelerator</span><span class="desc">Route via AWS network (not internet). Not a cache. Static IPs, failover across Regions</span></div>
+<h3>Load Balancing</h3>
+<div class="item"><span class="name">ALB</span><span class="desc">Layer 7 (HTTP). Smart routing by path/host. Sticky sessions, WAF, auth. Opens the envelope</span></div>
+<div class="item"><span class="name">NLB</span><span class="desc">Layer 4 (TCP/UDP). Ultra-fast, static IP, preserves source IP. Only looks at envelope</span></div>
+<div class="item"><span class="name">GLB</span><span class="desc">Layer 3. Route through third-party security appliances/firewalls</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">4. Databases</h2>
+<div class="section-content">
+<h3>Relational</h3>
+<div class="item"><span class="name">Amazon RDS</span><span class="desc">Managed relational DB. 6 engines (MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Aurora). Multi-AZ (sync), Read Replicas (async, 15 for MySQL/MariaDB/PostgreSQL/Aurora, 5 for Oracle/SQL Server). Automated backups + point-in-time recovery</span></div>
+<div class="item"><span class="name">Amazon Aurora</span><span class="desc">AWS engine. 5x MySQL, 3x PostgreSQL. 128 TB auto-scale, 6-way replication, 15 replicas (ms lag). Failover ~30s. Global DB (&lt;1s cross-Region). Backtrack. More expensive</span></div>
+<div class="item"><span class="name">Aurora Serverless</span><span class="desc">Like Aurora but also auto-scales compute (CPU/RAM). For variable/unpredictable workloads</span></div>
+<div class="item"><span class="name">Amazon Redshift</span><span class="desc">Data warehouse. Columnar, MPP. Complex analytics. Not transactional. Serverless option. Spectrum (query S3). Concurrency Scaling. COPY from S3</span></div>
+<h3>NoSQL</h3>
+<div class="item"><span class="name">Amazon DynamoDB</span><span class="desc">Serverless NoSQL, low latency at any scale. On-Demand/Provisioned. DAX (in-memory cache). Streams (real-time changes). TTL. Global Tables (multi-Region write)</span></div>
+<div class="item"><span class="name">Amazon DocumentDB</span><span class="desc">MongoDB compatible. JSON docs. Auto-scales, 3 AZs, automated backups</span></div>
+<div class="item"><span class="name">Amazon Keyspaces</span><span class="desc">Managed Apache Cassandra. Serverless wide-column NoSQL</span></div>
+<div class="item"><span class="name">Amazon Neptune</span><span class="desc">Graph database. Gremlin/SPARQL. Highly connected data/relationships</span></div>
+<h3>Caching</h3>
+<div class="item"><span class="name">Amazon ElastiCache</span><span class="desc">In-memory cache (RAM). Redis (persistence, pub/sub, clustering, multi-AZ) or Memcached (simpler, multi-threaded, no persistence). Sub-ms latency</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">5. Security, Identity &amp; Compliance</h2>
+<div class="section-content">
+<h3>Identity &amp; Access</h3>
+<div class="item"><span class="name">IAM</span><span class="desc">Who can do what where. Users/Groups/Roles/Policies (JSON). Identity-based or Resource-based. Root user: full access, never use daily</span></div>
+<div class="item"><span class="name">IAM Identity Center</span><span class="desc">SSO. Central access across all org accounts. External identity providers</span></div>
+<div class="item"><span class="name">Amazon Cognito</span><span class="desc">End-user sign-up/sign-in for apps. Identity Pools (temp AWS access). Social login</span></div>
+<div class="item"><span class="name">AWS Directory Service</span><span class="desc">Managed Microsoft Active Directory. Company credentials. EC2 joins domain. AD Connector = proxy only</span></div>
+<h3>Encryption &amp; Secrets</h3>
+<div class="item"><span class="name">AWS KMS</span><span class="desc">Create, store, rotate encryption keys</span></div>
+<div class="item"><span class="name">AWS CloudHSM</span><span class="desc">Physical HSM device. You have full control (AWS no access). FIPS 140-2 Level 3</span></div>
+<div class="item"><span class="name">AWS Certificate Manager</span><span class="desc">Free SSL/TLS certificates. Auto-renews. Import your own</span></div>
+<div class="item"><span class="name">AWS Secrets Manager</span><span class="desc">Store/rotate/manage secrets (KMS encrypted). Auto-rotation (vs Parameter Store: cheaper, no auto-rotate)</span></div>
+<h3>Threat Detection</h3>
+<div class="item"><span class="name">Amazon GuardDuty</span><span class="desc">ML threat detection. Unusual activities, compromised instances, crypto mining. Findings with severity</span></div>
+<div class="item"><span class="name">Amazon Inspector</span><span class="desc">Vulnerability scanning (EC2, ECR, Lambda). CVEs, network exposure. Continuous, remediation guidance</span></div>
+<div class="item"><span class="name">Amazon Detective</span><span class="desc">Investigate security findings. Dig into timelines, visualize relationships</span></div>
+<div class="item"><span class="name">AWS Security Hub</span><span class="desc">Aggregates findings from GuardDuty, Inspector, Macie, Firewall Manager, 3rd party</span></div>
+<div class="item"><span class="name">Amazon Macie</span><span class="desc">ML finds PII in S3 (credit cards, SSNs, passports). Alerts on public/unencrypted</span></div>
+<h3>Network Security</h3>
+<div class="item"><span class="name">AWS WAF</span><span class="desc">Web Application Firewall. SQL injection, XSS, bots. Attaches to ALB/CloudFront/API Gateway. IP/country/rate rules</span></div>
+<div class="item"><span class="name">AWS Shield</span><span class="desc">DDoS protection. Standard (free, always on). Advanced ($3k/mo, response team, cost protection)</span></div>
+<div class="item"><span class="name">AWS Network Firewall</span><span class="desc">VPC firewall. Deep packet inspection, domain filtering, IDS/IPS. Beyond Security Groups/NACLs</span></div>
+<div class="item"><span class="name">AWS Firewall Manager</span><span class="desc">Centrally manage firewall rules across multiple accounts (WAF, Shield, SGs)</span></div>
+<h3>Compliance &amp; Governance</h3>
+<div class="item"><span class="name">AWS Artifact</span><span class="desc">Download AWS compliance reports (SOC, PCI, ISO). General portal</span></div>
+<div class="item"><span class="name">AWS Audit Manager</span><span class="desc">Continuously collect compliance evidence</span></div>
+<div class="item"><span class="name">AWS RAM</span><span class="desc">Share resources across accounts without duplicating</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">6. Application Integration &amp; Serverless</h2>
+<div class="section-content">
+<h3>Messaging</h3>
+<div class="item"><span class="name">Amazon SNS</span><span class="desc">Pub/Sub broadcasting. 1-to-many fan-out. Push-based, no persistence. If subscriber down, msg lost</span></div>
+<div class="item"><span class="name">Amazon SQS</span><span class="desc">Message queue. Producer/consumer decoupled. Standard (at-least-once) or FIFO (exactly-once, 300/s). Visibility timeout, DLQ, long polling. Pull-based</span></div>
+<div class="item"><span class="name">Amazon MQ</span><span class="desc">ActiveMQ/RabbitMQ migrations. SQS/SNS don't support MQTT/AMQP/STOMP</span></div>
+<h3>Event-Driven &amp; Orchestration</h3>
+<div class="item"><span class="name">Amazon EventBridge</span><span class="desc">Serverless event bus: when X trigger Y. AWS/SaaS/your apps. Rule-based. Scheduling. Schema registry</span></div>
+<div class="item"><span class="name">AWS Step Functions</span><span class="desc">Workflow orchestrator. State machine with error handling, retries, branching. Lambda, ECS, Glue, human approval</span></div>
+<h3>Data Integration</h3>
+<div class="item"><span class="name">Amazon AppFlow</span><span class="desc">SaaS ↔ AWS data transfer (no code). Scheduled/triggered/on-demand. Transform on the way. PrivateLink (never public)</span></div>
+<div class="item"><span class="name">AWS AppSync</span><span class="desc">GraphQL/real-time APIs. Single endpoint → multiple backends. Offline capable</span></div>
+<h3>APIs</h3>
+<div class="item"><span class="name">Amazon API Gateway</span><span class="desc">Create/manage REST/HTTP/WebSocket APIs. Routes to backend. Throttling, rate limiting, cache, auth</span></div>
+<div class="item"><span class="name">AWS Amplify</span><span class="desc">Full-stack web/mobile apps. Frontend hosting + backend services (Cognito, APIs, S3)</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">7. Analytics &amp; Monitoring</h2>
+<div class="section-content">
+<h3>Query &amp; Warehouse</h3>
+<div class="item"><span class="name">Amazon Athena</span><span class="desc">Serverless SQL on S3. No infra. CSV, JSON, Avro, Parquet, ORC. Columnar formats cheaper</span></div>
+<div class="item"><span class="name">Amazon Redshift</span><span class="desc">Data warehouse. Columnar, MPP. Serverless option. Spectrum (query S3 without loading). COPY from S3. Concurrency Scaling</span></div>
+<div class="item"><span class="name">Amazon QuickSight</span><span class="desc">Serverless BI (like Tableau). SPICE in-memory engine. Embeddable dashboards</span></div>
+<h3>ETL &amp; Data Management</h3>
+<div class="item"><span class="name">AWS Glue</span><span class="desc">Serverless ETL. Data Catalog (tells services where data is). Crawlers auto-add schemas</span></div>
+<div class="item"><span class="name">Glue Studio</span><span class="desc">Visual flowchart ETL editor. Source → transform → destination nodes</span></div>
+<div class="item"><span class="name">Glue DataBrew</span><span class="desc">Zero-code data cleaning. Pre-built transformations. For business users</span></div>
+<div class="item"><span class="name">Amazon EMR</span><span class="desc">Distributed processing at massive scale. Clusters (EC2/EKS/serverless). Spark, Hadoop, petabyte-scale ETL. Spot on task nodes</span></div>
+<div class="item"><span class="name">AWS Lake Formation</span><span class="desc">Build/secure/manage data lake on S3. Centralized security. Column/row/tag-level access. Cross-account sharing</span></div>
+<h3>Real-Time Streaming</h3>
+<div class="item"><span class="name">Amazon Kinesis</span><span class="desc">Real-time streaming family. Data Streams (24h-365d, you process, shards). Data Analytics (SQL/Flink on stream). Firehose (delivery truck)</span></div>
+<div class="item"><span class="name">Amazon Data Firehose</span><span class="desc">"Delivery truck" ~60s real-time. Fully managed. Transform/compress/convert. Source → destination</span></div>
+<div class="item"><span class="name">Amazon MSK</span><span class="desc">Managed Apache Kafka. Open-source streaming. Topics (vs shards). Serverless option</span></div>
+<h3>Search &amp; Visualization</h3>
+<div class="item"><span class="name">Amazon OpenSearch</span><span class="desc">Elasticsearch for search/analytics. Full-text, dashboards, log search, near real-time, vector search, serverless</span></div>
+<h3>Monitoring &amp; Observability</h3>
+<div class="item"><span class="name">Amazon CloudWatch</span><span class="desc">How is everything behaving? Metrics, Alarms, Logs, Log Insights, Dashboards (open-source alt: Prometheus/Grafana)</span></div>
+<div class="item"><span class="name">AWS CloudTrail</span><span class="desc">Who did what, when, from what IP. API call logging. Enabled by default (90 days). S3 for long-term</span></div>
+<div class="item"><span class="name">AWS Config</span><span class="desc">What configuration changed when? Rules flag non-compliant. Remediation auto-fixes</span></div>
+<div class="item"><span class="name">AWS X-Ray</span><span class="desc">Trace request journey across microservices. Sampling. Latency bottlenecks, error identification</span></div>
+<h3>Data Exchange</h3>
+<div class="item"><span class="name">AWS Data Exchange</span><span class="desc">"App store" for data. Find/publish as files, API, or Redshift tables</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">8. Cost Optimization</h2>
+<div class="section-content">
+<div class="item"><span class="name">AWS Budgets</span><span class="desc">Set cost/usage thresholds with alerts. Budget Actions (stop instances, etc.). Forecasting</span></div>
+<div class="item"><span class="name">AWS Cost and Usage Report</span><span class="desc">Most granular billing data. Raw, line-item</span></div>
+<div class="item"><span class="name">AWS Cost Explorer</span><span class="desc">Visual tool to view/understand/forecast costs. Right-sizing suggestions. Reservation recommendations</span></div>
+<div class="item"><span class="name">Savings Plans</span><span class="desc">Commit $/hr for 1-3 years (up to 72% off). Compute (flexible) or EC2 Instance (locked). Upfront = more discount. Newer than Reserved Instances</span></div>
+<div class="item"><span class="name">AWS Compute Optimizer</span><span class="desc">Analyze EC2/ASG/Lambda/EBS and recommend right-sizing</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">9. Management &amp; Governance</h2>
+<div class="section-content">
+<h3>Infrastructure as Code</h3>
+<div class="item"><span class="name">AWS CloudFormation</span><span class="desc">IaC. JSON/YAML templates. Repeatable, rollback, drift detection. Free (pay for resources)</span></div>
+<h3>Multi-Account</h3>
+<div class="item"><span class="name">AWS Organizations</span><span class="desc">Manage multiple accounts. OUs, SCPs (restrict actions), consolidated billing. Standalone</span></div>
+<div class="item"><span class="name">AWS Control Tower</span><span class="desc">Automated multi-account setup. Landing zone, pre-built guardrails, Account Factory. Built on Organizations</span></div>
+<h3>Operations</h3>
+<div class="item"><span class="name">AWS Systems Manager</span><span class="desc">Manage EC2/on-prem at scale. Session Manager (no SSH/port 22). Patch Manager. Parameter Store (free secrets). Run Command. Inventory</span></div>
+<div class="item"><span class="name">AWS Trusted Advisor</span><span class="desc">Real-time best practice checks: cost, performance, security, fault tolerance, limits</span></div>
+<div class="item"><span class="name">AWS Well-Architected Tool</span><span class="desc">Review architecture via questionnaire against 6 pillars. No actual scan, relies on your answers</span></div>
+<div class="item"><span class="name">AWS Health Dashboard</span><span class="desc">AWS service health + personal impact notifications</span></div>
+<h3>Other</h3>
+<div class="item"><span class="name">AWS Service Catalog</span><span class="desc">Catalogue of approved templates. Users deploy only from approved products</span></div>
+<div class="item"><span class="name">AWS License Manager</span><span class="desc">Track/manage software licenses. Overuse alerts</span></div>
+<div class="item"><span class="name">Managed Grafana</span><span class="desc">Open-source dashboards (like CloudWatch Dashboards)</span></div>
+<div class="item"><span class="name">Managed Prometheus</span><span class="desc">Open-source metrics collection (like CloudWatch Metrics). For K8s/container teams</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">10. Migration &amp; Transfer</h2>
+<div class="section-content">
+<div class="item"><span class="name">AWS Application Migration Service</span><span class="desc">Lift-and-shift. Replicate on-prem servers as-is to EC2. Continuous sync till cutover (minutes downtime)</span></div>
+<div class="item"><span class="name">AWS DMS</span><span class="desc">Database migration. Homogeneous or heterogeneous (+ SCT). CDC for continuous replication. Source stays online</span></div>
+<div class="item"><span class="name">AWS DataSync</span><span class="desc">Automated data transfer on-prem↔AWS. 10x faster, scheduled, encrypted, integrity check</span></div>
+<div class="item"><span class="name">AWS Snow Family</span><span class="desc">Physical devices for offline transfer. Snowball Edge (80 TB, edge computing). Snowcone + Snowmobile discontinued 2024 — old exam Qs may still reference them</span></div>
+<div class="item"><span class="name">AWS Transfer Family</span><span class="desc">Managed SFTP/FTPS/FTP → files land in S3/EFS. Existing client workflows</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">11. Machine Learning</h2>
+<div class="section-content">
+<div class="item"><span class="name">Amazon Comprehend</span><span class="desc">NLP. Analyze text, sentiments, entities. Does not summarize</span></div>
+<div class="item"><span class="name">Amazon Kendra</span><span class="desc">Enterprise search for internal documents. Returns answers, not just links</span></div>
+<div class="item"><span class="name">Amazon Lex</span><span class="desc">Build chatbots (like Alexa). Voice and text</span></div>
+<div class="item"><span class="name">Amazon Polly</span><span class="desc">Text-to-speech</span></div>
+<div class="item"><span class="name">Amazon Rekognition</span><span class="desc">Image/video analysis. Objects, faces, text-in-image, content moderation</span></div>
+<div class="item"><span class="name">Amazon SageMaker AI</span><span class="desc">Build, train, deploy custom ML models</span></div>
+<div class="item"><span class="name">Amazon Textract</span><span class="desc">Extract text/tables/forms from documents. Understands structure</span></div>
+<div class="item"><span class="name">Amazon Transcribe</span><span class="desc">Speech-to-text. Real-time/batch. Custom vocab</span></div>
+<div class="item"><span class="name">Amazon Translate</span><span class="desc">Text translation. Real-time/batch. Custom jargon</span></div>
+</div>
+
+<h2 onclick="toggleSection(this)">12. Media &amp; Other</h2>
+<div class="section-content">
+<div class="item"><span class="name">Elastic Transcoder</span><span class="desc">Convert video format/resolution. In/Out S3. (New version: MediaConvert)</span></div>
+<div class="item"><span class="name">Kinesis Video Streams</span><span class="desc">Ingest/store/process live video from cameras/drones/IoT. Integrate with Rekognition</span></div>
+<div class="item"><span class="name">AWS Device Farm</span><span class="desc">Test mobile/web apps on real physical devices. Automated + manual</span></div>
+<div class="item"><span class="name">Serverless App Repository</span><span class="desc">App store for Lambda-based applications by other devs</span></div>
+</div>
+
+<hr class="divider">
+
+<div class="big-header"><em>Concepts</em></div>
+
+<h2 onclick="toggleSection(this)">A. Networking Fundamentals</h2>
+<div class="section-content">
+<div class="concept"><b>TCP:</b> Reliable delivery. Every packet arrives in order, resends lost. Websites, APIs, databases</div>
+<div class="concept"><b>UDP:</b> Fast delivery, no guarantees. Video streaming, gaming, VoIP</div>
+<div class="concept"><b>HTTP/HTTPS:</b> Web traffic protocol. Request → response. HTTPS = HTTP + TLS encryption</div>
+<div class="concept"><b>Synchronous replication:</b> First backup, then write confirm. Zero data loss (Multi-AZ)</div>
+<div class="concept"><b>Asynchronous replication:</b> Immediate write confirm, then backup. Faster writes, slight lag (Read Replicas)</div>
+</div>
+
+<h2 onclick="toggleSection(this)">B. Architecture Patterns</h2>
+<div class="section-content">
+<div class="concept"><b>Active-Passive DR:</b> Primary serves traffic, standby idle. On failure → DNS switches to standby</div>
+<div class="concept"><b>Blue/Green Deployment:</b> Deploy new version alongside old. Gradually shift traffic (weighted routing). Instant rollback</div>
+<div class="concept"><b>Fan-out (SNS + SQS):</b> One event → multiple parallel processors via SNS to multiple SQS queues</div>
+<div class="concept"><b>Serverless API:</b> API Gateway + Lambda — no servers, pay per request</div>
+</div>
+
+<h2 onclick="toggleSection(this)">C. Well-Architected Framework (6 Pillars)</h2>
+<div class="section-content">
+<div class="concept"><b>Operational Excellence:</b> Run and monitor systems, continuously improve</div>
+<div class="concept"><b>Security:</b> Protect data, systems, and assets</div>
+<div class="concept"><b>Reliability:</b> Recover from failures, meet demand</div>
+<div class="concept"><b>Performance Efficiency:</b> Use resources efficiently as demand changes</div>
+<div class="concept"><b>Cost Optimization:</b> Avoid unnecessary costs</div>
+<div class="concept"><b>Sustainability:</b> Minimize environmental impact</div>
+</div>
+
+<p class="footer"><a href="https://aws.amazon.com/certification/certified-solutions-architect-associate/">SAA-C03 Official Exam Guide</a></p>
+
+<script src="details.js"></script>
+<script>
+// Toggle section collapse
+function toggleSection(el) {
+  el.classList.toggle('collapsed');
+  const content = el.nextElementSibling;
+  content.classList.toggle('hidden');
+}
+
+// Toggle descriptions
+let descriptionsHidden = false;
+function toggleDescriptions() {
+  descriptionsHidden = !descriptionsHidden;
+  document.body.classList.toggle('names-only', descriptionsHidden);
+  document.getElementById('hideAllBtn').textContent = descriptionsHidden ? 'Show All Descriptions' : 'Hide All Descriptions';
+}
+
+// Collapse all
+let allCollapsed = false;
+function collapseAll() {
+  allCollapsed = !allCollapsed;
+  document.querySelectorAll('h2').forEach(h => {
+    h.classList.toggle('collapsed', allCollapsed);
+    h.nextElementSibling.classList.toggle('hidden', allCollapsed);
+  });
+  document.getElementById('collapseAllBtn').textContent = allCollapsed ? 'Expand All Sections' : 'Collapse All Sections';
+}
+
+// Peek button logic
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('peek-btn')) {
+    const parent = e.target.closest('.item, .concept');
+    parent.classList.toggle('peeked');
+    e.target.textContent = parent.classList.contains('peeked') ? 'Hide' : 'Peek';
+  }
+  if (e.target.classList.contains('more-btn')) {
+    const parent = e.target.closest('.item, .concept');
+    parent.classList.toggle('detailed');
+    e.target.textContent = parent.classList.contains('detailed') ? 'Less' : 'More';
+  }
+});
+
+// Add peek and more buttons dynamically
+document.querySelectorAll('.item').forEach(item => {
+  const name = item.querySelector('.name')?.textContent?.trim();
+  // Add peek button
+  const peek = document.createElement('button');
+  peek.className = 'peek-btn';
+  peek.textContent = 'Peek';
+  item.appendChild(peek);
+  // Add more button (if detail data exists)
+  if (name && detailData[name]) {
+    const more = document.createElement('button');
+    more.className = 'more-btn';
+    more.textContent = 'More';
+    item.appendChild(more);
+    const panel = document.createElement('div');
+    panel.className = 'detail-panel';
+    panel.textContent = detailData[name];
+    item.appendChild(panel);
+  }
+});
+document.querySelectorAll('.concept').forEach(item => {
+  const name = item.querySelector('b')?.textContent?.replace(':','').trim();
+  const peek = document.createElement('button');
+  peek.className = 'peek-btn';
+  peek.textContent = 'Peek';
+  item.appendChild(peek);
+  if (name && detailData[name]) {
+    const more = document.createElement('button');
+    more.className = 'more-btn';
+    more.textContent = 'More';
+    item.appendChild(more);
+    const panel = document.createElement('div');
+    panel.className = 'detail-panel';
+    panel.textContent = detailData[name];
+    item.appendChild(panel);
+  }
+});
+</script>
+</body>
+</html>

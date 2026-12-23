@@ -1,81 +1,365 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="demo.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AWS AI Practitioner Exam Prep Site</title>
+<title>AWS Exam Prep</title>
+<!-- Storage bridge: relays quiz progress between pages on local files
+     (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="streak-widget.js" defer></script>
+<script src="tour.js" defer></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 * { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
 body {
   font-family: 'Inter', sans-serif;
   min-height: 100vh;
-  background: linear-gradient(160deg, #f0e9fb 0%, #e8f0fc 30%, #fdf0f6 60%, #eee8f8 100%);
-  background-attachment: fixed;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 40px 20px;
+  background: var(--paper);
+  color: var(--ink);
+  display: flex; flex-direction: column;
 }
-h1 { font-size: 26pt; color: #4a3b7c; font-weight: 700; margin-bottom: 6px; text-align: center; }
-.subtitle { font-size: 10pt; color: #8b7fa3; margin-bottom: 40px; text-align: center; }
-.grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
-  max-width: 560px; width: 100%;
+
+/* fine grid backdrop */
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
 }
-@media (max-width: 500px) { .grid { grid-template-columns: 1fr; } }
-.card {
+
+.frame {
+  max-width: 860px; width: 100%;
+  margin: 0 auto; padding: 0 32px;
+  flex: 1; display: flex; flex-direction: column;
+}
+
+/* ---------- header ---------- */
+header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 36px 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+header .dot { color: var(--accent); }
+
+/* ---------- title block ---------- */
+.title-block { padding: 96px 0 72px; position: relative; }
+.title-block h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 300; font-size: 46pt; line-height: 1.04; letter-spacing: -1px;
+}
+.title-block h1 em {
+  font-style: italic; font-weight: 600; color: var(--accent);
+}
+.title-block .sub {
+  margin-top: 20px; font-size: 9.5pt; color: var(--muted); max-width: 340px; line-height: 1.65;
+}
+/* crosshair mark */
+.title-block::after {
+  content: '+'; position: absolute; right: 0; top: 110px;
+  font-family: 'JetBrains Mono', monospace; font-size: 14pt; color: var(--line);
+}
+
+/* ---------- index list ---------- */
+.index { border-top: 1px solid var(--ink); }
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto 90px;
+  align-items: baseline; gap: 24px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none; color: inherit;
   position: relative;
-  padding: 32px 24px; border-radius: 16px; text-align: center;
-  background: rgba(255,255,255,0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(255,255,255,0.75);
-  box-shadow: 0 8px 32px rgba(100,80,180,0.08), inset 0 1px 0 rgba(255,255,255,0.7);
-  text-decoration: none; color: #3d2b6b;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.2s ease;
 }
-.card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(100,80,180,0.14); }
-.card.disabled { opacity: 0.55; pointer-events: none; }
-.card-icon { font-size: 28pt; margin-bottom: 10px; display: block; }
-.card-title { font-size: 13pt; font-weight: 700; margin-bottom: 4px; }
-.card-desc { font-size: 9pt; color: #6b5f80; }
-.badge {
-  position: absolute; top: 12px; right: 12px;
-  font-size: 7pt; font-weight: 700; color: #9b6bc4; background: rgba(180,160,220,0.15);
-  padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+.row:hover { background: rgba(199,91,18,0.035); }
+.row.off { pointer-events: none; }
+.row.off > * { opacity: 0.32; }
+
+.num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5pt; color: var(--muted);
+  transition: color 0.15s;
 }
-.footer { margin-top: 40px; font-size: 8pt; color: #9a8db0; text-align: center; }
-.footer a { color: #7b6bb5; text-decoration: none; }
+.row:hover .num { color: var(--accent); }
+
+.name-cell .cert {
+  font-family: 'Fraunces', serif; font-weight: 600;
+  font-size: 16pt; letter-spacing: -0.2px; line-height: 1.2;
+  transition: transform 0.18s ease; display: inline-block;
+}
+.row:hover .cert { transform: translateX(6px); }
+.name-cell .about {
+  font-size: 8.5pt; color: var(--muted); margin-top: 5px; line-height: 1.5; max-width: 380px;
+}
+
+.code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; color: var(--muted);
+}
+
+.state {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7.5pt; letter-spacing: 1.5px; text-transform: uppercase;
+  text-align: right;
+}
+.state.live { color: var(--accent); }
+.state.soon { color: var(--muted); }
+.state.done { color: #3d7a4a; }
+.state.done::before { content: '\2713'; margin-right: 7px; }
+.done-toggle {
+  margin-top: 9px; display: inline-block;
+  font-family: 'JetBrains Mono', monospace; font-size: 7pt; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted); background: none; border: 1px dashed var(--line); border-radius: 5px;
+  padding: 4px 8px; cursor: pointer; transition: all 0.15s;
+}
+.done-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.row.completed .done-toggle { color: #3d7a4a; border: 1px solid rgba(61,122,74,0.4); background: rgba(61,122,74,0.06); }
+.state.live::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); margin-right: 7px; vertical-align: 1px;
+}
+
+@media (max-width: 640px) {
+  .row { grid-template-columns: 40px 1fr; }
+  .code, .state { display: none; }
+  .title-block h1 { font-size: 30pt; }
+}
+
+/* ---------- Android app download ---------- */
+.app-download {
+  display: grid; grid-template-columns: 64px 1fr 110px 100px; align-items: center;
+  margin-top: 28px; padding: 22px 20px; border: 1px solid var(--accent); border-radius: 10px;
+  text-decoration: none; color: inherit; background: rgba(199,91,18,0.04);
+}
+.app-download:hover { background: rgba(199,91,18,0.09); }
+.app-download .num { color: var(--accent); font-size: 14pt; }
+.app-download .cert em { color: var(--accent); font-style: italic; }
+@media (max-width: 640px) { .app-download { grid-template-columns: 40px 1fr; } }
+/* ---------- footer ---------- */
+footer {
+  display: flex; justify-content: space-between;
+  padding: 56px 0 36px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7.5pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.dim { color: var(--muted); pointer-events: none; }
 </style>
 </head>
 <body>
 
-<h1>AWS AI Practitioner</h1>
-<p class="subtitle">AIF-C01 Exam Prep Dashboard</p>
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="AIPractitioner/index.html" class="nav-link">AI Practitioner</a>
+    <a href="AWSSolutionsArchitect/index.html" class="nav-link">Solutions Architect</a>
+    <a href="AIBusinessStrategist/index.html" class="nav-link">AI Business Strategist</a>
+    <a href="AWSSolutionsArchitectPro/index.html" class="nav-link">SA Professional</a>
+    <a href="#" class="nav-link dim">Cloud Practitioner (WIP)</a>
+    <a href="#" class="nav-link dim">Data Engineer (WIP)</a>
+    <a href="#" class="nav-link dim">ML Engineer (WIP)</a>
+    <a href="#" class="nav-link dim">GenAI Developer Pro (WIP)</a>
+    <a href="progress.html" class="nav-link">My Progress</a>
+  </div>
+</nav>
 
-<div class="grid">
-  <a href="overview.html" class="card">
-    <span class="card-icon">📋</span>
-    <div class="card-title">Overview</div>
-    <div class="card-desc">All services &amp; concepts with collapsible details</div>
-  </a>
-  <a href="flashcards.html" class="card">
-    <span class="card-icon">🃏</span>
-    <div class="card-title">Flashcards</div>
-    <div class="card-desc">Flip, study, and clear your stack by section</div>
-  </a>
-  <div class="card disabled">
-    <span class="badge">Soon</span>
-    <span class="card-icon">❓</span>
-    <div class="card-title">Quiz Me</div>
-    <div class="card-desc">Multiple-choice practice questions by topic</div>
+<div class="frame">
+
+  <header>
+    <span>Exam Prep <span class="dot">&bull;</span> Study Kit</span>
+    <span>maedler</span>
+  </header>
+
+  <div class="title-block">
+    <h1>AWS<br>Certification <em>Prep</em></h1>
+    <p class="sub">Flashcards, quizzes and mock exams — built up one service at a time while studying.</p>
   </div>
-  <div class="card disabled">
-    <span class="badge">Soon</span>
-    <span class="card-icon">📎</span>
-    <div class="card-title">Other</div>
-    <div class="card-desc">Notes, resources, and exam tips</div>
+
+  <div class="index">
+    <a href="AIPractitioner/index.html" class="row" data-cert="aif">
+      <span class="num">01</span>
+      <span class="name-cell">
+        <span class="cert">AI Practitioner</span>
+        <div class="about">Foundation models, SageMaker, pre-built AI services, responsible AI</div>
+        <button type="button" class="done-toggle" aria-pressed="false" aria-label="Mark AI Practitioner as completed">Mark as completed</button>
+      </span>
+      <span class="code">AIF-C01</span>
+      <span class="state live">Live</span>
+    </a>
+
+    <a href="AWSSolutionsArchitect/index.html" class="row" data-cert="saa">
+      <span class="num">02</span>
+      <span class="name-cell">
+        <span class="cert">Solutions Architect Associate</span>
+        <div class="about">Secure, resilient, high-performing, cost-optimized architectures</div>
+        <button type="button" class="done-toggle" aria-pressed="false" aria-label="Mark Solutions Architect Associate as completed">Mark as completed</button>
+      </span>
+      <span class="code">SAA-C03</span>
+      <span class="state live">Live</span>
+    </a>
+
+    <a href="AIBusinessStrategist/index.html" class="row" data-cert="aib">
+      <span class="num">03</span>
+      <span class="name-cell">
+        <span class="cert">AI Business Strategist</span>
+        <div class="about">AI strategy, ROI &amp; KPIs, governance, responsible AI, scaling adoption</div>
+        <button type="button" class="done-toggle" aria-pressed="false" aria-label="Mark AI Business Strategist as completed">Mark as completed</button>
+      </span>
+      <span class="code">AIB-C01</span>
+      <span class="state live">Live</span>
+    </a>
+
+    <a href="AWSSolutionsArchitectPro/index.html" class="row" data-cert="sap">
+      <span class="num">04</span>
+      <span class="name-cell">
+        <span class="cert">Solutions Architect Professional</span>
+        <div class="about">Advanced multi-account design, complex migrations, hybrid</div>
+        <button type="button" class="done-toggle" aria-pressed="false" aria-label="Mark Solutions Architect Professional as completed">Mark as completed</button>
+      </span>
+      <span class="code">SAP-C02</span>
+      <span class="state live">Live</span>
+    </a>
+
+    <a href="#" class="row off">
+      <span class="num">05</span>
+      <span class="name-cell">
+        <span class="cert">Cloud Practitioner</span>
+        <div class="about">Cloud concepts, core services, security fundamentals, billing</div>
+      </span>
+      <span class="code">CLF-C02</span>
+      <span class="state soon">In work</span>
+    </a>
+    <a href="#" class="row off">
+      <span class="num">06</span>
+      <span class="name-cell">
+        <span class="cert">Data Engineer Associate</span>
+        <div class="about">Ingestion &amp; transformation, data stores, pipeline operations, security &amp; governance</div>
+      </span>
+      <span class="code">DEA-C01</span>
+      <span class="state soon">In work</span>
+    </a>
+    <a href="#" class="row off">
+      <span class="num">07</span>
+      <span class="name-cell">
+        <span class="cert">Machine Learning Engineer Associate</span>
+        <div class="about">Data prep, model &amp; FM development, deployment &amp; MLOps, monitoring &amp; security</div>
+      </span>
+      <span class="code">MLA-C02</span>
+      <span class="state soon">In work</span>
+    </a>
+    <a href="#" class="row off">
+      <span class="num">08</span>
+      <span class="name-cell">
+        <span class="cert">Generative AI Developer Professional</span>
+        <div class="about">Bedrock &amp; RAG, agents, guardrails &amp; governance, cost and performance, evaluation</div>
+      </span>
+      <span class="code">AIP-C01</span>
+      <span class="state soon">In work</span>
+    </a>
   </div>
+
+  <a href="progress.html" class="app-download progress-row" id="progressRow">
+    <span class="num">&#9684;</span>
+    <span class="name-cell">
+      <span class="cert">My <em>progress</em></span>
+      <div class="about">Questions seen and mastered per certification, by topic and domain, plus your daily activity.</div>
+    </span>
+    <span class="code">Charts</span>
+    <span class="state live">Open</span>
+  </a>
+  <a href="#" data-demo-note="apk" class="app-download">
+    <span class="num">&darr;</span>
+    <span class="name-cell">
+      <span class="cert">Android app <em>(offline)</em></span>
+      <div class="about">Every certification, quiz and mock exam on your phone. No internet needed. Download, open the file, and allow the install when Android asks.</div>
+    </span>
+    <span class="code">APK &middot; 3 MB</span>
+    <span class="state live">Download</span>
+  </a>
+  <footer>
+    <span>Self-built study tools<span id="appVersion"></span></span>
+    <a href="https://aws.amazon.com/certification/" target="_blank">aws.amazon.com/certification</a>
+  </footer>
+
 </div>
 
-<p class="footer">Built for the AIF-C01 exam &middot; <a href="https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/aif-01-in-scope-services.html">Official scope</a></p>
+<script>
+// Completed certifications: stored as { aif: '2026-11-10', ... } and synced across devices (sync.js)
+(function () {
+  var KEY = 'certprepCompleted';
+  function get() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function nice(d) {
+    var t = new Date(d + 'T00:00:00');
+    return isNaN(t) ? '' : t.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function paint() {
+    var c = get();
+    document.querySelectorAll('.row[data-cert]').forEach(function (row) {
+      var on = !!c[row.dataset.cert];
+      row.classList.toggle('completed', on);
+      var st = row.querySelector('.state');
+      st.className = 'state ' + (on ? 'done' : 'live');
+      st.textContent = on ? 'Passed' : 'Live';
+      var b = row.querySelector('.done-toggle');
+      b.textContent = on ? '\u2713 Completed' + (nice(c[row.dataset.cert]) ? ' ' + nice(c[row.dataset.cert]) : '') + ' \u00b7 undo' : 'Mark as completed';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.done-toggle');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation(); // the button sits inside the row link
+    var id = b.closest('.row').dataset.cert, c = get();
+    if (c[id]) delete c[id];
+    else c[id] = new Date().toISOString().slice(0, 10);
+    localStorage.setItem(KEY, JSON.stringify(c));
+    paint();
+  });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) paint(); });
+  // Android app only: show the installed version in the footer
+  try {
+    var v = window.CertPrepNative && CertPrepNative.appVersion && CertPrepNative.appVersion();
+    if (v) document.getElementById('appVersion').textContent = ' \u00b7 App v' + v;
+  } catch (e) { /* not in the app */ }
+  paint();
+})();
+</script>
 
 </body>
 </html>

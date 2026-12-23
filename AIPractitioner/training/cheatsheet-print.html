@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Print Cheat Sheet — AWS AI Practitioner Training</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@page { size: A4; margin: 11mm; }
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  font-size: 8.5pt;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 32px 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.print-hint {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted); text-align: center;
+  border: 1px dashed var(--line); border-radius: 8px; padding: 8px; margin-bottom: 28px;
+}
+
+h1 {
+  font-family: 'Fraunces', serif; font-size: 22pt; text-align: center;
+  font-weight: 300; letter-spacing: -0.5px; margin-bottom: 4px;
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.subtitle {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt;
+  letter-spacing: 0.5px; color: var(--muted); margin-bottom: 24px;
+}
+
+.part-banner {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 2px solid var(--ink); margin: 26px 0 14px; padding-bottom: 4px;
+}
+.part-banner .no {
+  font-family: 'Fraunces', serif; font-style: italic; font-size: 16pt; color: var(--accent);
+}
+.part-banner h2 {
+  font-family: 'Fraunces', serif; font-size: 14pt; font-weight: 600;
+}
+.part-banner .tag {
+  margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 7pt;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+
+.cols { columns: 3; column-gap: 24px; }
+.cols2 { columns: 2; column-gap: 26px; }
+@media (max-width: 860px) { .cols { columns: 2; } .cols2 { columns: 1; } }
+@media (max-width: 560px) { .cols { columns: 1; } }
+
+.block { break-inside: avoid; margin-bottom: 16px; }
+.block h4 {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--hue, var(--accent));
+  border-top: 2px solid var(--hue, var(--accent)); padding-top: 5px; margin-bottom: 4px;
+}
+.block h4 span { color: var(--muted); text-transform: none; letter-spacing: 0; }
+.hue1 { --hue: #c75b12; } .hue2 { --hue: #7a7a3d; } .hue3 { --hue: #4a6a8a; }
+.hue4 { --hue: #8a4a6a; } .hue5 { --hue: #3d7a4a; } .hue6 { --hue: #b08d2a; }
+
+.ln {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 2px 1px; border-bottom: 1px dotted var(--line);
+}
+.ln b { font-weight: 600; white-space: nowrap; }
+.ln i { font-style: italic; color: #6b6456; text-align: right; }
+
+.note {
+  font-size: 7.5pt; color: #6b6456; font-style: italic; margin-top: 3px;
+}
+
+/* Decision strip */
+.decide {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 18px;
+  break-inside: avoid;
+}
+.decide .card {
+  border: 1.5px solid var(--ink); border-radius: 8px; padding: 8px 10px;
+}
+.decide .card h5 {
+  font-family: 'Fraunces', serif; font-size: 10pt; font-weight: 600; margin-bottom: 2px;
+}
+.decide .card h5 em { color: var(--accent); font-style: italic; }
+.decide .card p { font-size: 7.8pt; color: #6b6456; }
+.decide .card .when {
+  font-family: 'JetBrains Mono', monospace; font-size: 6.8pt; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--accent); margin-top: 4px; display: block;
+}
+
+/* Concept prose blocks */
+.concept { break-inside: avoid; margin-bottom: 14px; }
+.concept h4 {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--hue, var(--accent));
+  border-top: 2px solid var(--hue, var(--accent)); padding-top: 5px; margin-bottom: 4px;
+}
+.def { padding: 2px 1px; border-bottom: 1px dotted var(--line); }
+.def b { font-weight: 600; }
+.def span { color: #4a453b; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 7.8pt; margin-top: 2px; }
+th {
+  font-family: 'JetBrains Mono', monospace; font-size: 6.8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
+  text-align: left; padding: 3px 6px 3px 0; border-bottom: 1px solid var(--ink);
+}
+td { padding: 3px 6px 3px 0; border-bottom: 1px dotted var(--line); vertical-align: top; }
+td b { font-weight: 600; }
+td i { color: #6b6456; }
+
+/* Ladder / flow */
+.ladder { counter-reset: step; }
+.ladder .step {
+  display: flex; gap: 8px; align-items: baseline; padding: 3px 0;
+  border-bottom: 1px dotted var(--line);
+}
+.ladder .step::before {
+  counter-increment: step; content: counter(step);
+  font-family: 'Fraunces', serif; font-style: italic; font-weight: 600;
+  color: var(--accent); font-size: 10pt; min-width: 14px;
+}
+.ladder .step b { font-weight: 600; }
+.ladder .step span { color: #6b6456; font-size: 7.8pt; }
+
+.axis {
+  display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace;
+  font-size: 6.5pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+  margin-top: 4px;
+}
+.axis .arr { color: var(--accent); }
+
+.triggers { break-inside: avoid; }
+.triggers .tr-row {
+  display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+  padding: 2.5px 1px; border-bottom: 1px dotted var(--line); font-size: 7.8pt;
+}
+.triggers .tr-row i { color: #6b6456; }
+.triggers .tr-row b { white-space: nowrap; color: var(--accent); font-weight: 600; }
+
+.page-break { break-after: page; }
+
+.footer {
+  text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 30px;
+}
+
+@media print {
+  body { padding: 0; background: white; font-size: 7.2pt; }
+  .cols { columns: 3; } .cols2 { columns: 2; }
+  .print-hint { display: none; }
+  .block, .concept { page-break-inside: avoid; }
+  .page-break { page-break-after: always; }
+}
+</style>
+</head>
+<body>
+
+<div class="print-hint">Print this page (Cmd+P) &rarr; Save as PDF &middot; A4 &middot; ~3 pages</div>
+
+<h1>AI Practitioner <em>Field Guide</em></h1>
+<p class="subtitle">AIF-C01 &middot; Team Training Handout &middot; Part A: Services &middot; Part B: ML &amp; GenAI Concepts</p>
+
+<!-- ============================================================ -->
+<!-- PART A — SERVICES                                            -->
+<!-- ============================================================ -->
+<div class="part-banner">
+  <span class="no">A</span>
+  <h2>The Service Landscape</h2>
+  <span class="tag">Keep it brief &mdash; know what each box does</span>
+</div>
+
+<div class="decide">
+  <div class="card">
+    <h5>Pre-built <em>AI Services</em></h5>
+    <p>One task, one API call. No models to train or host.</p>
+    <span class="when">When: "no ML expertise", "least operational effort"</span>
+  </div>
+  <div class="card">
+    <h5>Amazon <em>Bedrock</em></h5>
+    <p>Serverless access to foundation models. RAG, agents, guardrails, fine-tuning.</p>
+    <span class="when">When: generative AI, "pre-trained FM", pay-per-token</span>
+  </div>
+  <div class="card">
+    <h5>Amazon <em>SageMaker</em></h5>
+    <p>Build, train, tune, deploy your own models. Full control.</p>
+    <span class="when">When: custom models, own training data, ML teams</span>
+  </div>
+</div>
+
+<div class="cols">
+
+<div class="block hue1"><h4>GenAI Platform</h4>
+<div class="ln"><b>Bedrock</b><i>serverless FM access</i></div>
+<div class="ln"><b>Guardrails</b><i>filter topics, words, PII</i></div>
+<div class="ln"><b>Knowledge Bases</b><i>managed RAG</i></div>
+<div class="ln"><b>Agents</b><i>multi-step task automation</i></div>
+<div class="ln"><b>AgentCore</b><i>agent infrastructure at scale</i></div>
+<div class="ln"><b>Nova</b><i>Amazon's FM family</i></div>
+<div class="ln"><b>Q Business</b><i>company GenAI assistant</i></div>
+<div class="ln"><b>Q Developer</b><i>coding assistant</i></div>
+</div>
+
+<div class="block hue2"><h4>SageMaker <span>&middot; build &amp; train</span></h4>
+<div class="ln"><b>Studio</b><i>ML IDE</i></div>
+<div class="ln"><b>Canvas</b><i>no-code ML</i></div>
+<div class="ln"><b>Autopilot</b><i>AutoML, generates notebooks</i></div>
+<div class="ln"><b>JumpStart</b><i>pre-built &amp; open-source models</i></div>
+<div class="ln"><b>Data Wrangler</b><i>visual data prep</i></div>
+<div class="ln"><b>Feature Store</b><i>reusable features, no skew</i></div>
+<div class="ln"><b>Ground Truth</b><i>data labeling</i></div>
+<div class="ln"><b>Pipelines</b><i>ML workflow automation</i></div>
+</div>
+
+<div class="block hue2"><h4>SageMaker <span>&middot; deploy &amp; govern</span></h4>
+<div class="ln"><b>Real-time Inference</b><i>low-latency endpoint</i></div>
+<div class="ln"><b>Serverless Inference</b><i>intermittent traffic</i></div>
+<div class="ln"><b>Async Inference</b><i>queued long jobs</i></div>
+<div class="ln"><b>Batch Transform</b><i>whole datasets, offline</i></div>
+<div class="ln"><b>Model Registry</b><i>versioned model catalog</i></div>
+<div class="ln"><b>Model Monitor</b><i>drift detection</i></div>
+<div class="ln"><b>Model Cards</b><i>model documentation</i></div>
+<div class="ln"><b>Model Dashboard</b><i>fleet overview</i></div>
+<div class="ln"><b>Clarify</b><i>bias &amp; explainability</i></div>
+<div class="ln"><b>Role Manager</b><i>ML IAM roles</i></div>
+<div class="ln"><b>Augmented AI (A2I)</b><i>human review loop</i></div>
+</div>
+
+<div class="block hue3"><h4>Pre-Built AI</h4>
+<div class="ln"><b>Rekognition</b><i>image/video analysis</i></div>
+<div class="ln"><b>Textract</b><i>document &amp; form extraction</i></div>
+<div class="ln"><b>Comprehend</b><i>text NLP (no summaries!)</i></div>
+<div class="ln"><b>Transcribe</b><i>speech &rarr; text</i></div>
+<div class="ln"><b>Polly</b><i>text &rarr; speech</i></div>
+<div class="ln"><b>Translate</b><i>translation</i></div>
+<div class="ln"><b>Lex</b><i>chatbots (intent-based)</i></div>
+<div class="ln"><b>Kendra</b><i>enterprise search</i></div>
+<div class="ln"><b>Personalize</b><i>recommendations</i></div>
+<div class="ln"><b>Forecast</b><i>time-series forecasts</i></div>
+<div class="ln"><b>Fraud Detector</b><i>fraud detection</i></div>
+</div>
+
+<div class="block hue4"><h4>Data <span>&middot; only the AI-relevant ones</span></h4>
+<div class="ln"><b>S3</b><i>datasets, artifacts, results</i></div>
+<div class="ln"><b>OpenSearch</b><i>vector search (RAG)</i></div>
+<div class="ln"><b>DocumentDB</b><i>also does vector search</i></div>
+<div class="ln"><b>Glue</b><i>serverless ETL</i></div>
+<div class="ln"><b>Glue DataBrew</b><i>no-code cleaning</i></div>
+<div class="ln"><b>Redshift</b><i>data warehouse</i></div>
+<div class="ln"><b>QuickSight</b><i>BI dashboards</i></div>
+<div class="ln"><b>EC2 (GPU)</b><i>training compute</i></div>
+</div>
+
+<div class="block hue5"><h4>Security &amp; Governance</h4>
+<div class="ln"><b>IAM</b><i>who may do what</i></div>
+<div class="ln"><b>KMS</b><i>encryption keys</i></div>
+<div class="ln"><b>Macie</b><i>finds PII in S3</i></div>
+<div class="ln"><b>CloudTrail</b><i>who called which API</i></div>
+<div class="ln"><b>CloudWatch</b><i>how is it behaving</i></div>
+<div class="ln"><b>Config</b><i>what changed, is it compliant</i></div>
+<div class="ln"><b>Inspector</b><i>vulnerability scans EC2/ECR</i></div>
+<div class="ln"><b>Artifact</b><i>download compliance reports</i></div>
+<div class="ln"><b>Audit Manager</b><i>collect audit evidence</i></div>
+<div class="ln"><b>Trusted Advisor</b><i>best-practice checks</i></div>
+</div>
+
+<div class="block hue6"><h4>Transparency Docs <span>&middot; easily confused</span></h4>
+<div class="ln"><b>AI Service Cards</b><i>AWS documents AWS services</i></div>
+<div class="ln"><b>SM Model Cards</b><i>you document your models</i></div>
+<div class="ln"><b>Scoping Matrix</b><i>GenAI security by scope</i></div>
+<p class="note">Service Cards = published by AWS about Rekognition etc. Model Cards = you write them: intended use, risk rating, training details, evaluation.</p>
+</div>
+
+</div>
+
+<div class="page-break"></div>
+
+<!-- ============================================================ -->
+<!-- PART B — ML & GENAI CONCEPTS                                 -->
+<!-- ============================================================ -->
+<div class="part-banner">
+  <span class="no">B</span>
+  <h2>ML &amp; GenAI, Start to Finish</h2>
+  <span class="tag">The walkthrough &mdash; this is the heart of the exam</span>
+</div>
+
+<div class="cols2">
+
+<div class="concept hue1"><h4>1 &middot; How machines learn</h4>
+<div class="def"><b>AI &sup; ML &sup; Deep Learning &sup; GenAI</b> <span>&mdash; each is a subset of the previous.</span></div>
+<div class="def"><b>Supervised</b> <span>&mdash; labeled data; learn input &rarr; known answer. Most business ML.</span></div>
+<div class="def"><b>Unsupervised</b> <span>&mdash; no labels; find hidden structure (clusters, anomalies).</span></div>
+<div class="def"><b>Semi-supervised</b> <span>&mdash; few labels + lots of unlabeled data.</span></div>
+<div class="def"><b>Reinforcement</b> <span>&mdash; agent learns by trial &amp; reward. No labels at all.</span></div>
+<div class="def"><b>Self-supervised</b> <span>&mdash; labels made from the data itself (hide a word, predict it). How FMs are trained.</span></div>
+</div>
+
+<div class="concept hue1"><h4>2 &middot; Task types</h4>
+<table>
+<tr><th>Task</th><th>Output</th><th>Example</th></tr>
+<tr><td><b>Binary classification</b></td><td>one of 2</td><td><i>fraud / not fraud</i></td></tr>
+<tr><td><b>Multiclass classification</b></td><td>one of 3+</td><td><i>ticket category</i></td></tr>
+<tr><td><b>Regression</b></td><td>a number</td><td><i>house price</i></td></tr>
+<tr><td><b>Clustering</b></td><td>groups</td><td><i>customer segments (unsupervised)</i></td></tr>
+<tr><td><b>Forecasting</b></td><td>future values</td><td><i>demand next 24h (time series)</i></td></tr>
+<tr><td><b>Anomaly detection</b></td><td>outliers</td><td><i>unusual network traffic</i></td></tr>
+</table>
+</div>
+
+<div class="concept hue2"><h4>3 &middot; The ML lifecycle</h4>
+<div class="ladder">
+<div class="step"><b>Business goal</b> <span>&mdash; the FIRST stage: define success; is ML even needed?</span></div>
+<div class="step"><b>Data collection</b> <span>&mdash; S3, Glue ETL (Data Catalog = metadata only), Ground Truth labels</span></div>
+<div class="step"><b>Exploratory data analysis</b> <span>&mdash; distributions, gaps, outliers (Data Wrangler, QuickSight)</span></div>
+<div class="step"><b>Data pre-processing</b> <span>&mdash; clean, mask PII (Data Wrangler, Glue DataBrew)</span></div>
+<div class="step"><b>Feature engineering</b> <span>&mdash; raw columns &rarr; signal; reuse via Feature Store. "Increase variables" = this + data collection</span></div>
+<div class="step"><b>Model training</b> <span>&mdash; algorithm learns parameters (SageMaker Experiments / managed MLflow)</span></div>
+<div class="step"><b>Hyperparameter tuning</b> <span>&mdash; settings YOU choose; Automatic Model Tuning</span></div>
+<div class="step"><b>Evaluation</b> <span>&mdash; on the test split (80/10/10) never seen in training</span></div>
+<div class="step"><b>Deployment</b> <span>&mdash; Model Registry approval; pick an inference option (see 7)</span></div>
+<div class="step"><b>Monitoring</b> <span>&mdash; data drift (inputs change) / concept drift (meaning changes); Model Monitor &rarr; CloudWatch</span></div>
+</div>
+<div class="def"><span>Deployable model = <b>model artifacts + inference code</b>. Orchestrate: SageMaker Pipelines. Structured = CSV / RDS &middot; semi-structured = JSON / XML &middot; unstructured = text, images, audio &rarr; S3.</span></div>
+</div>
+
+<div class="concept hue2"><h4>4 &middot; When training goes wrong</h4>
+<div class="def"><b>Overfitting</b> <span>&mdash; memorized, not learned. High train accuracy, LOW test accuracy. Low bias + high variance. Fix: more data, simpler model, regularization.</span></div>
+<div class="def"><b>Underfitting</b> <span>&mdash; too simple. Bad on train AND test. High bias. Fix: more features, more complex model, train longer.</span></div>
+<div class="def"><b>Sweet spot</b> <span>&mdash; low bias, low variance: generalizes well.</span></div>
+</div>
+
+<div class="concept hue3"><h4>5 &middot; Judging a model &mdash; metrics</h4>
+<table>
+<tr><th>Metric</th><th>Answers</th><th>Optimize when&hellip;</th></tr>
+<tr><td><b>Accuracy</b></td><td>% correct overall</td><td><i>classes balanced (misleading otherwise!)</i></td></tr>
+<tr><td><b>Precision</b></td><td>predicted positives &mdash; how many right?</td><td><i>false alarms costly</i></td></tr>
+<tr><td><b>Recall</b></td><td>actual positives &mdash; how many found?</td><td><i>misses costly (cancer, fraud)</i></td></tr>
+<tr><td><b>F1</b></td><td>precision-recall balance</td><td><i>both matter</i></td></tr>
+<tr><td><b>AUC (ROC)</b></td><td>quality across ALL thresholds; 0.5 = coin flip</td><td><i>compare binary classifiers</i></td></tr>
+<tr><td><b>MAE / MAPE / RMSE</b></td><td>regression error (units / % / penalize big misses)</td><td><i>predicting numbers</i></td></tr>
+<tr><td><b>ROUGE</b></td><td>summary vs reference overlap</td><td><i>summarization</i></td></tr>
+<tr><td><b>BLEU</b></td><td>translation vs reference</td><td><i>translation</i></td></tr>
+<tr><td><b>BERTScore</b></td><td>semantic similarity</td><td><i>meaning, not exact words</i></td></tr>
+<tr><td><b>Perplexity</b></td><td>model surprise (lower = better)</td><td><i>language models</i></td></tr>
+<tr><td><b>Business metrics</b></td><td>&euro; saved, conversion, CLTV, ROI</td><td><i>"quantify value"</i></td></tr>
+</table>
+<div class="def"><span><b>Threshold:</b> low &rarr; recall up, more false alarms; high &rarr; precision up, more misses. Accuracy lies whenever one class dominates.</span></div>
+</div>
+
+<div class="concept hue4"><h4>6 &middot; GenAI core ideas</h4>
+<div class="def"><b>Foundation Model</b> <span>&mdash; large, general-purpose, pre-trained on diverse data, adaptable to many tasks.</span></div>
+<div class="def"><b>Token</b> <span>&mdash; the chunk of text a model reads/writes (&asymp;&frac34; of a word). You pay per token.</span></div>
+<div class="def"><b>Embedding</b> <span>&mdash; text as a vector; similar meaning = nearby vectors. Powers RAG &amp; search.</span></div>
+<div class="def"><b>Context window</b> <span>&mdash; max tokens in+out per request. Check FIRST for long documents.</span></div>
+<div class="def"><b>Temperature</b> <span>&mdash; randomness. Low = deterministic, factual. High = creative, diverse.</span></div>
+<div class="def"><b>Top-k / Top-p</b> <span>&mdash; limit which tokens may be picked (count / probability mass).</span></div>
+<div class="def"><b>Hallucination</b> <span>&mdash; confident nonsense. Mitigate: RAG on validated data + prompts that allow "I don't know" + human review.</span></div>
+<div class="def"><b>Transformer</b> <span>&mdash; the LLM architecture: whole sequence in parallel + self-attention. Predicts the next token, over and over.</span></div>
+<div class="def"><b>Strengths / weaknesses</b> <span>&mdash; adaptability, responsiveness, simplicity / hallucination, inaccuracy, interpretability, nondeterminism.</span></div>
+<div class="def"><b>FM lifecycle</b> <span>&mdash; data selection &rarr; model selection &rarr; pre-training &rarr; fine-tuning &rarr; evaluation &rarr; deployment &rarr; feedback.</span></div>
+<div class="def"><b>Diffusion model</b> <span>&mdash; images from noise, removed step by step (Stable Diffusion, Nova Canvas). Multimodal = more than one data type.</span></div>
+<div class="def"><b>Pricing</b> <span>&mdash; on-demand per token, no commitment; provisioned throughput for steady volume &amp; custom models.</span></div>
+</div>
+
+<div class="concept hue5"><h4>7 &middot; Inference options <span style="text-transform:none;color:var(--muted);letter-spacing:0">(latency: low &rarr; high)</span></h4>
+<div class="ladder">
+<div class="step"><b>Real-time</b> <span>&mdash; persistent endpoint, sub-second, steady traffic</span></div>
+<div class="step"><b>Serverless</b> <span>&mdash; auto-scales to zero, intermittent traffic</span></div>
+<div class="step"><b>Asynchronous</b> <span>&mdash; queued, large payloads, minutes; notify when done</span></div>
+<div class="step"><b>Batch Transform</b> <span>&mdash; whole dataset offline, no endpoint</span></div>
+</div>
+</div>
+
+<div class="concept hue6"><h4>8 &middot; Prompting techniques</h4>
+<div class="def"><b>Zero / one / few-shot</b> <span>&mdash; 0 / 1 / several examples in the prompt. Few-shot = cheapest way to teach style.</span></div>
+<div class="def"><b>Chain of thought</b> <span>&mdash; "think step by step" &mdash; best for reasoning/math.</span></div>
+<div class="def"><b>Prompt template</b> <span>&mdash; consistent, structured input format.</span></div>
+<div class="def"><b>Negative prompt</b> <span>&mdash; tell the model what NOT to generate (images!).</span></div>
+<div class="def"><b>Prompt tuning</b> <span>&mdash; a LEARNED prompt vector, model frozen. Few-shot = in-context learning, nothing stored.</span></div>
+<div class="def"><b>Prompt attacks</b> <span>&mdash; injection ("ignore your instructions"), persona switch, jailbreaking (targets the guardrails), hijacking, poisoning, model inversion. Defend: Guardrails + explicit template rules.</span></div>
+</div>
+
+<div class="concept hue6"><h4>9 &middot; The customization ladder <span style="text-transform:none;color:var(--muted);letter-spacing:0">(cost &amp; effort ascending)</span></h4>
+<div class="ladder">
+<div class="step"><b>Prompt engineering</b> <span>&mdash; just words. Free. Always try first.</span></div>
+<div class="step"><b>RAG</b> <span>&mdash; retrieve external knowledge at query time. Needs vector store, no training. Best for current/company facts.</span></div>
+<div class="step"><b>Fine-tuning</b> <span>&mdash; retrain weights on LABELED prompt-response pairs. Changes the model.</span></div>
+<div class="step"><b>Continued pre-training</b> <span>&mdash; UNLABELED domain text &rarr; teach vocabulary &amp; style.</span></div>
+<div class="step"><b>Train from scratch</b> <span>&mdash; rare. Maximum cost, data, expertise.</span></div>
+</div>
+<div class="axis"><span>cheap &middot; fast</span><span class="arr">&rarr;&rarr;&rarr;</span><span>expensive &middot; powerful</span></div>
+<div class="def"><b>Fine-tuning details</b> <span>&mdash; supervised on prompt&ndash;completion pairs. Full FT &rarr; catastrophic forgetting; PEFT / LoRA freezes base weights. RLHF: humans rank &rarr; reward model &rarr; LLM tuned.</span></div>
+<div class="def"><b>Agents</b> <span>&mdash; FM plans multi-step tasks and calls your APIs (action groups). Knowledge Base answers; agent ACTS. AgentCore runs agents at scale.</span></div>
+<div class="def"><b>Evaluating FMs</b> <span>&mdash; ROUGE / BLEU / BERTScore vs reference &middot; benchmarks compare models (MMLU, HELM, GLUE) &middot; human evaluation before publishing.</span></div>
+</div>
+
+<div class="concept hue4"><h4>9b &middot; Responsible AI, security &amp; governance</h4>
+<div class="def"><b>Dimensions</b> <span>&mdash; fairness, explainability, transparency, privacy &amp; security, veracity &amp; robustness, governance.</span></div>
+<div class="def"><b>Bias</b> <span>&mdash; data reflecting past decisions; proxy features; class imbalance. Clarify: class imbalance, recall difference, treatment equality, SHAP, partial dependence. Intrinsic vs post-hoc explainability.</span></div>
+<div class="def"><b>Tools</b> <span>&mdash; Clarify bias + explain &middot; Model Monitor drift &middot; A2I human review &middot; Guardrails filter &middot; Model Cards (yours) / AI Service Cards (AWS's) &middot; Ground Truth labels &amp; RLHF rankings.</span></div>
+<div class="def"><b>Shared responsibility</b> <span>&mdash; AWS secures the cloud, you secure what's in it. Scoping Matrix 1&ndash;5: consumer app &rarr; enterprise app &rarr; pre-trained FM &rarr; fine-tuned FM &rarr; self-trained. Minimize your scope.</span></div>
+<div class="def"><b>IAM</b> <span>&mdash; lock the root user; users have no permissions by default; roles = temporary credentials for services; explicit Deny always wins; Block Public Access overrides; IAM Identity Center for many accounts.</span></div>
+<div class="def"><b>Protect</b> <span>&mdash; KMS customer keys &middot; VPC-only + interface endpoints &middot; Macie finds PII in S3, Comprehend in text, Guardrails redacts in prompts.</span></div>
+<div class="def"><b>Attacks on models</b> <span>&mdash; data poisoning (lock + version data), adversarial inputs (train on adversarial examples), model inversion / theft (limit access, hide confidence scores).</span></div>
+<div class="def"><b>Logs &amp; audit</b> <span>&mdash; CloudTrail who/what/when &middot; CloudWatch how &middot; Config what changed (conformance packs) &middot; Artifact AWS reports &middot; Audit Manager your evidence &middot; Inspector CVEs &middot; Lineage Tracking.</span></div>
+<div class="def"><b>Frameworks &amp; risk</b> <span>&mdash; NIST AI RMF (govern, map, measure, manage) &middot; ISO 42001 &middot; EU AI Act: banned / high-risk / minimal &middot; risk = likelihood &times; severity; residual risk after controls.</span></div>
+<div class="def"><b>Data governance</b> <span>&mdash; owner sets policy, steward does the daily work &middot; Glue DataBrew, Data Catalog, Lake Formation &middot; S3 lifecycle Standard &rarr; IA &rarr; Glacier.</span></div>
+</div>
+
+<div class="concept hue3 triggers"><h4>10 &middot; Keyword triggers <span style="text-transform:none;color:var(--muted);letter-spacing:0">(read the question, hear the bell)</span></h4>
+<div class="tr-row"><i>"least operational effort / no ML expertise"</i><b>managed &amp; pre-built</b></div>
+<div class="tr-row"><i>"external / up-to-date knowledge"</i><b>RAG</b></div>
+<div class="tr-row"><i>"unlabeled domain text"</i><b>continued pre-training</b></div>
+<div class="tr-row"><i>"high train accuracy, low test accuracy"</i><b>overfitting</b></div>
+<div class="tr-row"><i>"who made the API call"</i><b>CloudTrail</b></div>
+<div class="tr-row"><i>"find PII in S3"</i><b>Macie</b></div>
+<div class="tr-row"><i>"bias detection / explain predictions"</i><b>SageMaker Clarify</b></div>
+<div class="tr-row"><i>"human review of predictions"</i><b>Amazon A2I</b></div>
+<div class="tr-row"><i>"block topics / filter model output"</i><b>Bedrock Guardrails</b></div>
+<div class="tr-row"><i>"evaluate text generation"</i><b>ROUGE</b></div>
+<div class="tr-row"><i>"summarize text"</i><b>Bedrock (never Comprehend)</b></div>
+<div class="tr-row"><i>"long document first check"</i><b>context window</b></div>
+<div class="tr-row"><i>"first stage of the pipeline"</i><b>business goal</b></div>
+<div class="tr-row"><i>"increase the number of variables"</i><b>feature eng. + data collection</b></div>
+<div class="tr-row"><i>"compare classifiers across thresholds"</i><b>AUC</b></div>
+<div class="tr-row"><i>"big errors punished, original units"</i><b>RMSE</b></div>
+<div class="tr-row"><i>"images from noise"</i><b>diffusion model</b></div>
+<div class="tr-row"><i>"pay per token, no commitment"</i><b>on-demand</b></div>
+<div class="tr-row"><i>"worse at other tasks after fine-tuning"</i><b>catastrophic forgetting</b></div>
+<div class="tr-row"><i>"base weights unchanged"</i><b>PEFT / LoRA</b></div>
+<div class="tr-row"><i>"multi-step task calling APIs"</i><b>Bedrock Agents</b></div>
+<div class="tr-row"><i>"get past the guardrails"</i><b>jailbreaking</b></div>
+<div class="tr-row"><i>"more true positives for one group"</i><b>recall difference</b></div>
+<div class="tr-row"><i>"service needs permission"</i><b>IAM role</b></div>
+<div class="tr-row"><i>"allow here, deny there"</i><b>explicit Deny wins</b></div>
+<div class="tr-row"><i>"crafted pixel changes"</i><b>adversarial inputs</b></div>
+<div class="tr-row"><i>"banned / high-risk / minimal"</i><b>EU AI Act</b></div>
+<div class="tr-row"><i>"archive after 30 days"</i><b>S3 lifecycle &rarr; Glacier</b></div>
+<div class="tr-row"><i>"level of ownership for an AI solution"</i><b>Scoping Matrix</b></div>
+</div>
+
+</div>
+
+<p class="footer">AIF-C01 Team Training &middot; Part A: know the boxes &middot; Part B: know the ideas</p>
+
+</body>
+</html>

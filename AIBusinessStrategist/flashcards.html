@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards — AWS AI Business Strategist</title>
+<!-- Storage bridge: relays quiz progress between pages on local files
+     (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--paper);
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 32px 20px;
+  color: var(--ink);
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  width: 500px; max-width: 90vw; margin-bottom: 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+h1 {
+  font-family: 'Fraunces', serif; font-weight: 300; font-size: 26pt;
+  letter-spacing: -0.5px; color: var(--ink);
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.page-sub {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.controls-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px;
+  padding: 12px 20px; background: rgba(255,255,255,0.6);
+  border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.controls-bar select {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500; color: var(--ink);
+  letter-spacing: 0.5px;
+  padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer;
+}
+.controls-bar select:hover { border-color: var(--accent); }
+.ctrl-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+}
+.ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+.counter {
+  font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--accent);
+}
+
+.card-container { perspective: 1000px; margin-bottom: 20px; overflow: hidden; width: 500px; max-width: 90vw; }
+.flashcard { width: 500px; max-width: 90vw; height: 300px; cursor: pointer; position: relative; }
+.card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s ease; transform-style: preserve-3d; }
+.flashcard.flipped .card-inner { transform: rotateY(180deg); }
+.flashcard.no-flip .card-inner { transition: none !important; }
+
+.flashcard.slide-left { animation: slideLeft 0.35s ease forwards; }
+.flashcard.slide-right { animation: slideRight 0.35s ease forwards; }
+@keyframes slideLeft {
+  0%   { transform: translateX(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateX(-140%) rotate(-8deg); opacity: 0; }
+}
+@keyframes slideRight {
+  0%   { transform: translateX(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateX(140%) rotate(8deg); opacity: 0; }
+}
+
+.card-front, .card-back {
+  position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+  border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 28px; text-align: center;
+  background: #fff;
+  border: 1px solid var(--line); box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.card-back { transform: rotateY(180deg); justify-content: flex-start; overflow-y: auto; }
+.card-section-tag {
+  position: absolute; top: 14px; left: 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7.5pt; font-weight: 500; color: var(--accent); text-transform: uppercase; letter-spacing: 1px;
+}
+.card-name { font-family: 'Fraunces', serif; font-size: 18pt; font-weight: 600; color: var(--ink); letter-spacing: -0.2px; }
+.card-desc { font-size: 11pt; color: #4a453c; line-height: 1.6; margin-top: 16px; }
+.detail-toggle {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 4px 10px; border-radius: 5px; cursor: pointer; margin-top: 12px; transition: all 0.15s;
+}
+.detail-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.card-detail {
+  display: none; font-size: 9pt; color: #4a453c; line-height: 1.6; margin-top: 10px;
+  padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; text-align: left;
+}
+.card-detail.visible { display: block; }
+
+.actions { display: none; gap: 24px; margin-bottom: 16px; align-items: center; }
+.actions.visible { display: flex; }
+.action-btn {
+  width: 56px; height: 56px; border-radius: 50%; border: 1px solid; font-size: 22pt;
+  cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center;
+}
+.action-btn.wrong { color: #b5442a; border-color: #b5442a; background: rgba(181,68,42,0.07); }
+.action-btn.wrong:hover { background: rgba(181,68,42,0.14); transform: scale(1.1) translateX(-4px); }
+.action-btn.right { color: #3d7a4a; border-color: #3d7a4a; background: rgba(61,122,74,0.08); }
+.action-btn.right:hover { background: rgba(61,122,74,0.16); transform: scale(1.1) translateX(4px); }
+
+.hint {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--muted);
+}
+</style>
+</head>
+<body>
+
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AWSSolutionsArchitect/index.html" class="nav-link" style="color:var(--muted);">Solutions Architect</a>
+    <a href="../AIPractitioner/index.html" class="nav-link" style="color:var(--muted);">AI Practitioner</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="overview.html" class="nav-link">Overview</a>
+    <a href="cheatsheet.html" class="nav-link">Cheat Sheet</a>
+    <a href="flashcards.html" class="nav-link active">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
+  </div>
+</nav>
+
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> AIB-C01</span>
+  <span>maedler</span>
+</div>
+
+<h1 style="margin-bottom:4px;">Flash<em>cards</em></h1>
+<p class="page-sub" style="margin-bottom:24px;">AI Business Strategist &middot; Flip &amp; clear your stack</p>
+
+<!-- Controls -->
+<div class="controls-bar">
+  <select id="sectionFilter" onchange="filterCards()">
+    <option value="all">All Cards</option>
+    <option value="services">All AWS Topics (1-3)</option>
+    <option value="concepts">All Concepts (A-D)</option>
+    <option value="s1">1. AWS AI Services &amp; Platforms</option>
+    <option value="s2">2. Frameworks &amp; Governance Tools</option>
+    <option value="s3">3. Pricing &amp; Cost Management</option>
+    <option value="a">A. AI Fundamentals &amp; GenAI Concepts</option>
+    <option value="b">B. Strategy, KPIs &amp; ROI</option>
+    <option value="c">C. Governance, Risk &amp; Responsible AI</option>
+    <option value="d">D. Readiness, Change &amp; Scaling</option>
+  </select>
+  <button class="ctrl-btn" onclick="resetStack()">Reset Stack</button>
+  <span class="counter" id="counter">0 / 0</span>
+</div>
+
+<!-- Flashcard area -->
+<div class="card-container" id="cardContainer">
+  <div class="flashcard" id="flashcard" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-front" id="cardFront">
+        <span class="card-section-tag" id="cardTag"></span>
+        <span class="card-name" id="cardName">Press Start</span>
+      </div>
+      <div class="card-back" id="cardBack">
+        <span class="card-section-tag" id="cardTagBack"></span>
+        <p class="card-desc" id="cardDesc"></p>
+        <button class="detail-toggle" id="detailToggle" onclick="event.stopPropagation(); toggleCardDetail()">Show full detail</button>
+        <p class="card-detail" id="cardDetail"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Actions (visible when flipped) -->
+<div class="actions" id="actions">
+  <button class="action-btn wrong" onclick="markWrong()" title="Keep in stack (←)">&#10007;</button>
+  <button class="action-btn right" onclick="markRight()" title="Remove from stack (→)">&#10003;</button>
+</div>
+
+<p class="hint" id="hint">Click or <b>Space</b> to flip &nbsp;·&nbsp; <b>←</b> keep in stack &nbsp;·&nbsp; <b>→</b> got it</p>
+
+<script src="details.js"></script>
+<script src="flashcard-data.js"></script>
+
+</body>
+</html>

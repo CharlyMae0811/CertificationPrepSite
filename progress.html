@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Progress — AWS Certification Prep</title>
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+:root { --ink:#16130f; --paper:#f4f1ea; --line:#d8d2c4; --accent:#c75b12; --muted:#8a8275;
+        --seen:#e8a04a; --mastered:#3d7a4a; --track:#ece6d9; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter,system-ui,sans-serif; }
+.frame { max-width:920px; margin:0 auto; padding:0 24px 60px; }
+header { display:flex; justify-content:space-between; padding:28px 0 0 52px;
+  font:500 7.5pt 'JetBrains Mono',monospace; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+header a { color:var(--muted); text-decoration:none; }
+h1 { font:300 40pt Fraunces,Georgia,serif; margin:48px 0 6px; letter-spacing:-1px; }
+h1 em { color:var(--accent); font-weight:600; }
+.sub { color:var(--muted); font-size:10pt; margin:0 0 28px; line-height:1.6; }
+.legend { display:flex; gap:18px; flex-wrap:wrap; font:500 7.5pt 'JetBrains Mono',monospace; letter-spacing:1px;
+  text-transform:uppercase; color:var(--muted); margin:0 0 18px; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-bottom:34px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; cursor:pointer;
+  display:grid; grid-template-columns:72px 1fr; gap:12px; align-items:center; text-align:left; font:inherit; color:inherit; }
+.card:hover { border-color:var(--accent); }
+.card.sel { border:2px solid var(--accent); padding:13px; }
+.card .nm { font:600 11pt Fraunces,Georgia,serif; line-height:1.2; }
+.card .cd { font:500 7pt 'JetBrains Mono',monospace; color:var(--muted); letter-spacing:1px; margin-top:3px; }
+.card .nums { font-size:8.5pt; color:#4a443b; margin-top:6px; line-height:1.5; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px; }
+.panel-head { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.panel-head h2 { font:600 16pt Fraunces,Georgia,serif; margin:0; }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.seg button { font:500 7.5pt 'JetBrains Mono',monospace; letter-spacing:1px; text-transform:uppercase; background:#fff;
+  border:0; padding:9px 12px; cursor:pointer; color:var(--ink); }
+.seg button.on { background:var(--ink); color:#fff; }
+.scope-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 14px; }
+.scope-hint { font-size:9.5pt; color:var(--muted); }
+select { font:500 9pt Inter,sans-serif; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+.overview { display:grid; grid-template-columns:180px 1fr; gap:26px; align-items:center; margin-bottom:22px; }
+.big-nums div { margin:6px 0; font-size:10pt; }
+.big-nums b { font:600 15pt Fraunces,Georgia,serif; margin-right:6px; }
+.bars .row { display:grid; grid-template-columns:minmax(120px,240px) 1fr 92px; gap:12px; align-items:center; padding:7px 0;
+  border-top:1px solid #f0ebe0; font-size:9pt; }
+.bar { height:14px; border-radius:99px; background:var(--track); overflow:hidden; display:flex; }
+.bar .m { background:var(--mastered); } .bar .s { background:var(--seen); }
+.bars .val { font:500 7.5pt 'JetBrains Mono',monospace; color:var(--muted); text-align:right; }
+.activity { margin-top:30px; }
+.activity h3, .bars h3 { font:500 7.5pt 'JetBrains Mono',monospace; letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--muted); margin:0 0 10px; }
+.act { display:flex; gap:6px; align-items:flex-end; height:110px; position:relative; border-bottom:1px solid var(--line); }
+.act .goal { position:absolute; left:0; right:0; border-top:1px dashed var(--accent); }
+.act .goal span { position:absolute; right:0; top:-14px; font:500 6.5pt 'JetBrains Mono',monospace; color:var(--accent); }
+.act .col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+.act .col b { width:100%; max-width:26px; border-radius:4px 4px 0 0; background:#d9cfbd; }
+.act .col b.ok { background:var(--accent); }
+.act-days { display:flex; gap:6px; font:500 6.5pt 'JetBrains Mono',monospace; color:var(--muted); margin-top:4px; }
+.act-days span { flex:1; text-align:center; }
+.note { font-size:8.5pt; color:var(--muted); line-height:1.5; margin-top:18px; }
+.loading { color:var(--muted); font-size:9pt; padding:20px 0; }
+.burger-nav { position:fixed; top:16px; left:16px; z-index:50; }
+.burger-btn { font-size:16pt; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:8px;
+  padding:4px 12px; cursor:pointer; text-decoration:none; display:inline-block; }
+@media (max-width:640px) {
+  h1 { font-size:30pt; margin-top:36px; }
+  .overview { grid-template-columns:1fr; justify-items:center; text-align:center; }
+  .bars .row { grid-template-columns:1fr 70px; } .bars .row .bar { grid-column:1 / -1; grid-row:2; }
+}
+</style>
+</head>
+<body>
+<nav class="burger-nav"><a class="burger-btn" href="index.html" title="Home">&larr;</a></nav>
+<div class="frame">
+  <header><span>Exam Prep <span style="color:var(--accent)">&bull;</span> Progress</span><a href="index.html">Home</a></header>
+  <h1>My <em>progress</em></h1>
+  <p class="sub">Seen = answered at least once. Mastered = your last two answers were both correct.<br>
+    Turn on <b>Unmastered only</b> in Quiz Me to practise what's left.</p>
+  <div class="scope-row">
+    <div class="seg" id="pScope" role="group" aria-label="Which questions to count">
+      <button data-s="all" class="on">All questions</button><button data-s="curated">Curated set</button></div>
+    <span class="scope-hint" id="pScopeHint"></span>
+  </div>
+  <div class="legend"><span><i style="background:var(--mastered)"></i>Mastered</span>
+    <span><i style="background:var(--seen)"></i>Seen, not mastered yet</span>
+    <span><i style="background:var(--track)"></i>Not seen</span></div>
+  <div class="cards" id="cards"><div class="loading">Loading your question banks…</div></div>
+  <div class="panel" id="panel" hidden>
+    <div class="panel-head">
+      <h2 id="pTitle"></h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="pCert" aria-label="Certification"></select>
+        <div class="seg" id="pGroup"><button data-g="sections" class="on">By topic</button><button data-g="domains">By domain</button></div>
+      </div>
+    </div>
+    <div class="overview"><div id="pDonut"></div><div class="big-nums" id="pNums"></div></div>
+    <div class="bars"><h3 id="pBarsTitle">By topic</h3><div id="pBars"></div></div>
+    <div class="activity"><h3>Questions per day (all certifications), last 14 days</h3>
+      <div class="act" id="act"></div><div class="act-days" id="actDays"></div></div>
+    <p class="note">Mastery counts answers from Quiz Me since mastery tracking started. Older answers still count as seen.</p>
+  </div>
+</div>
+<div id="frames" hidden></div>
+<script src="progress.js"></script>
+</body>
+</html>

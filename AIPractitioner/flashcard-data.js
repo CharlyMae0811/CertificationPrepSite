@@ -9,24 +9,24 @@ const allCards = [
   {name:"Bedrock AgentCore", desc:"Infrastructure for deploying and managing autonomous AI agents at scale", section:"s1", group:"services"},
   // Section 2
   {name:"SageMaker", desc:"End-to-end service for building, training, deploying, and monitoring ML models", section:"s2", group:"services"},
-  {name:"SM JumpStart", desc:"Pre-configured models and solutions you can deploy quickly", section:"s2", group:"services"},
-  {name:"Studio", desc:"IDE for data scientists to run notebooks and pipelines", section:"s2", group:"services"},
-  {name:"Canvas", desc:"Visual interface for business users to build ML models (no code)", section:"s2", group:"services"},
-  {name:"Autopilot", desc:"Automatically trains and tunes models from structured data", section:"s2", group:"services"},
-  {name:"Data Wrangler", desc:"Visual data cleaning and transformation tool", section:"s2", group:"services"},
-  {name:"Feature Store", desc:"Central repository for ML features (online + offline)", section:"s2", group:"services"},
-  {name:"Pipelines", desc:"Workflow automation for training and deployment", section:"s2", group:"services"},
-  {name:"Model Registry", desc:"Versioned model catalogue with approval workflows", section:"s2", group:"services"},
-  {name:"Clarify", desc:"Detects bias, explains feature importance, evaluates FMs on bias", section:"s2", group:"services"},
-  {name:"Model Monitor", desc:"Monitors production models for drift and data quality issues", section:"s2", group:"services"},
-  {name:"Model Dashboard", desc:"Central view of deployed models and compliance", section:"s2", group:"services"},
-  {name:"Model Cards", desc:"Documents model purpose, risks, lifecycle", section:"s2", group:"services"},
-  {name:"Role Manager", desc:"Helps manage IAM roles for ML workflows", section:"s2", group:"services"},
-  {name:"Ground Truth", desc:"Creates labeled training datasets using humans and automation", section:"s2", group:"services"},
-  {name:"Augmented AI (A2I)", desc:"Routes low-confidence predictions to humans for review", section:"s2", group:"services"},
-  {name:"Batch Transform", desc:"Offline predictions on large datasets", section:"s2", group:"services"},
-  {name:"Real-time Inference", desc:"Low-latency API predictions (persistent endpoint)", section:"s2", group:"services"},
-  {name:"Asynchronous Inference", desc:"Long jobs up to ~1 hour (queues requests, scales to zero)", section:"s2", group:"services"},
+  {name:"SageMaker JumpStart", desc:"Pre-configured models and solutions you can deploy quickly", section:"s2", group:"services"},
+  {name:"SageMaker Studio", desc:"IDE for data scientists to run notebooks and pipelines", section:"s2", group:"services"},
+  {name:"SageMaker Canvas", desc:"Visual interface for business users to build ML models (no code)", section:"s2", group:"services"},
+  {name:"SageMaker Autopilot", desc:"Automatically trains and tunes models from structured data", section:"s2", group:"services"},
+  {name:"SageMaker Data Wrangler", desc:"Visual data cleaning and transformation tool", section:"s2", group:"services"},
+  {name:"SageMaker Feature Store", desc:"Central repository for ML features (online + offline)", section:"s2", group:"services"},
+  {name:"SageMaker Pipelines", desc:"Workflow automation for training and deployment", section:"s2", group:"services"},
+  {name:"SageMaker Model Registry", desc:"Versioned model catalogue with approval workflows", section:"s2", group:"services"},
+  {name:"SageMaker Clarify", desc:"Detects bias, explains feature importance, evaluates FMs on bias", section:"s2", group:"services"},
+  {name:"SageMaker Model Monitor", desc:"Monitors production models for drift and data quality issues", section:"s2", group:"services"},
+  {name:"SageMaker Model Dashboard", desc:"Central view of deployed models and compliance", section:"s2", group:"services"},
+  {name:"SageMaker Model Cards", desc:"Documents model purpose, risks, lifecycle", section:"s2", group:"services"},
+  {name:"SageMaker Role Manager", desc:"Helps manage IAM roles for ML workflows", section:"s2", group:"services"},
+  {name:"SageMaker Ground Truth", desc:"Creates labeled training datasets using humans and automation", section:"s2", group:"services"},
+  {name:"Amazon Augmented AI (A2I)", desc:"Routes low-confidence predictions to humans for review", section:"s2", group:"services"},
+  {name:"SageMaker Batch Transform", desc:"Offline predictions on large datasets", section:"s2", group:"services"},
+  {name:"SageMaker Real-time Inference", desc:"Low-latency API predictions (persistent endpoint)", section:"s2", group:"services"},
+  {name:"SageMaker Asynchronous Inference", desc:"Long jobs up to ~1 hour (queues requests, scales to zero)", section:"s2", group:"services"},
 ];
 
 // Section 3
@@ -41,7 +41,7 @@ allCards.push(
   {name:"Kendra", desc:"Search engine for internal document repositories (ML-ranked)", section:"s3", group:"services"},
   {name:"Q Business", desc:"GenAI assistant over company knowledge bases, summarizes content", section:"s3", group:"services"},
   {name:"Personalize", desc:"Creates product and content recommendations", section:"s3", group:"services"},
-  {name:"Forecast", desc:"Time-series forecasting (demand, capacity, financial)", section:"s3", group:"services"},
+  {name:"Amazon Forecast", desc:"Time-series forecasting (demand, capacity, financial)", section:"s3", group:"services"},
   {name:"Fraud Detector", desc:"Detects online fraud using ML + business rules", section:"s3", group:"services"}
 );
 
@@ -72,7 +72,7 @@ allCards.push(
   {name:"EC2", desc:"Compute instances for training and inference (long-running, GPU)", section:"s5", group:"services"},
   {name:"AWS Lambda", desc:"Runs short AI glue code and pipelines (quick, serverless)", section:"s5", group:"services"},
   {name:"AWS Transit Gateway", desc:"Connects multiple VPCs", section:"s5", group:"services"},
-  {name:"Gateway Endpoints", desc:"Private access to AWS services (S3/DynamoDB without internet)", section:"s5", group:"services"},
+  {name:"VPC Gateway Endpoints", desc:"Private access to AWS services (S3/DynamoDB without internet)", section:"s5", group:"services"},
   {name:"VPC Flow Logs", desc:"Capture network traffic metadata", section:"s5", group:"services"},
   {name:"Amazon VPC", desc:"Isolated virtual network for AWS resources (subnets, security groups)", section:"s5", group:"services"},
   {name:"CloudFront", desc:"CDN for low-latency API/content delivery at edge", section:"s5", group:"services"},
@@ -100,27 +100,27 @@ allCards.push(
 
 // Section A
 allCards.push(
-  {name:"Zero-shot", desc:"No examples given — model relies on pre-training alone", section:"a", group:"concepts"},
-  {name:"One-shot", desc:"One example provided to guide format/style", section:"a", group:"concepts"},
-  {name:"Few-shot", desc:"Multiple examples to demonstrate the desired pattern", section:"a", group:"concepts"},
+  {name:"Zero-shot Prompting", desc:"No examples given — model relies on pre-training alone", section:"a", group:"concepts"},
+  {name:"One-shot Prompting", desc:"One example provided to guide format/style", section:"a", group:"concepts"},
+  {name:"Few-shot Prompting", desc:"Multiple examples to demonstrate the desired pattern", section:"a", group:"concepts"},
   {name:"In-context Learning", desc:"Temporary memory — model uses what's in the prompt, not permanently", section:"a", group:"concepts"},
-  {name:"RAG", desc:"Model pulls from a database at query time to ground answers", section:"a", group:"concepts"},
+  {name:"RAG (Retrieval-Augmented Generation)", desc:"Model pulls from a database at query time to ground answers", section:"a", group:"concepts"},
   {name:"Fine-tuning", desc:"Additional training on custom labeled data (permanent)", section:"a", group:"concepts"},
   {name:"Instruction Tuning", desc:"Training a model to follow commands", section:"a", group:"concepts"},
   {name:"Domain Adaptation", desc:"Specializing a general model for a field (law, medicine)", section:"a", group:"concepts"},
   {name:"Continued Pre-training", desc:"More pre-training on unlabeled domain data", section:"a", group:"concepts"},
   {name:"Temperature", desc:"Randomness — low = deterministic, high = creative", section:"a", group:"concepts"},
-  {name:"Top-p (nucleus)", desc:"Considers smallest token group whose probability >= p. Adapts to uncertainty", section:"a", group:"concepts"},
-  {name:"Top-k", desc:"Model only considers k most probable tokens", section:"a", group:"concepts"},
+  {name:"Top-p (Nucleus Sampling)", desc:"Considers smallest token group whose probability >= p. Adapts to uncertainty", section:"a", group:"concepts"},
+  {name:"Top-k Sampling", desc:"Model only considers k most probable tokens", section:"a", group:"concepts"},
   {name:"Context Window", desc:"Max tokens the model can process (input + output)", section:"a", group:"concepts"},
-  {name:"Latency", desc:"Response time — increases with input/output tokens", section:"a", group:"concepts"}
+  {name:"Inference Latency", desc:"Response time — increases with input/output tokens", section:"a", group:"concepts"}
 );
 
 // Section B
 allCards.push(
-  {name:"Supervised", desc:"Labeled data — model learns input → output mapping", section:"b", group:"concepts"},
-  {name:"Unsupervised", desc:"No labels — model finds patterns/structure in data", section:"b", group:"concepts"},
-  {name:"Semi-supervised", desc:"Small amount of labels + large unlabeled data", section:"b", group:"concepts"},
+  {name:"Supervised Learning", desc:"Labeled data — model learns input → output mapping", section:"b", group:"concepts"},
+  {name:"Unsupervised Learning", desc:"No labels — model finds patterns/structure in data", section:"b", group:"concepts"},
+  {name:"Semi-supervised Learning", desc:"Small amount of labels + large unlabeled data", section:"b", group:"concepts"},
   {name:"Reinforcement Learning", desc:"Agent learns by trial and reward/penalty signals", section:"b", group:"concepts"},
   {name:"Binary Classification", desc:"Yes/No (spam or not, fraud or not)", section:"b", group:"concepts"},
   {name:"Multiclass Classification", desc:"Multiple categories (cat, dog, bird)", section:"b", group:"concepts"},
@@ -135,9 +135,9 @@ allCards.push(
   {name:"Accuracy", desc:"% correct predictions overall", section:"c", group:"concepts"},
   {name:"Precision", desc:"Of predicted positives, how many were right", section:"c", group:"concepts"},
   {name:"Recall", desc:"Of actual positives, how many found", section:"c", group:"concepts"},
-  {name:"F1", desc:"Balance of precision and recall (harmonic mean)", section:"c", group:"concepts"},
-  {name:"MAE", desc:"Average absolute error", section:"c", group:"concepts"},
-  {name:"MAPE", desc:"Average percentage error", section:"c", group:"concepts"},
+  {name:"F1 Score", desc:"Balance of precision and recall (harmonic mean)", section:"c", group:"concepts"},
+  {name:"MAE (Mean Absolute Error)", desc:"Average absolute error", section:"c", group:"concepts"},
+  {name:"MAPE (Mean Absolute % Error)", desc:"Average percentage error", section:"c", group:"concepts"},
   {name:"ROUGE", desc:"Overlap between generated and reference summaries", section:"c", group:"concepts"},
   {name:"BLEU", desc:"Translation quality via n-gram overlap", section:"c", group:"concepts"},
   {name:"Perplexity", desc:"How surprised a language model is by the text (lower = better)", section:"c", group:"concepts"},
@@ -148,7 +148,7 @@ allCards.push(
 allCards.push(
   {name:"Overfitting", desc:"Low bias, high variance — memorizes training data, fails on new data", section:"d", group:"concepts"},
   {name:"Underfitting", desc:"High bias, low variance — too simple, misses patterns", section:"d", group:"concepts"},
-  {name:"Bias", desc:"Systematic errors favoring certain groups", section:"d", group:"concepts"},
+  {name:"Bias (Responsible AI)", desc:"Systematic errors favoring certain groups", section:"d", group:"concepts"},
   {name:"Fairness", desc:"Equal treatment across demographics", section:"d", group:"concepts"},
   {name:"Explainability", desc:"Understand why a model made a decision", section:"d", group:"concepts"},
   {name:"Human-in-the-loop", desc:"Humans review/correct model outputs", section:"d", group:"concepts"},
@@ -205,8 +205,12 @@ function showCard() {
   const actions = document.getElementById('actions');
   const hint = document.getElementById('hint');
 
-  // Unflip
+  // Un-flip instantly (no animation) so the next card never flashes its back.
+  // The flip transition lives on .card-inner, so it must be suppressed there.
+  flashcard.classList.add('no-flip');
   flashcard.classList.remove('flipped');
+  void flashcard.offsetWidth; // force reflow so the snap applies before re-enabling transitions
+  flashcard.classList.remove('no-flip');
   actions.classList.remove('visible');
   document.getElementById('cardDetail').classList.remove('visible');
   document.getElementById('detailToggle').textContent = 'Show full detail';
@@ -248,19 +252,54 @@ function flipCard() {
   const actions = document.getElementById('actions');
   if (flashcard.classList.contains('flipped')) {
     actions.classList.add('visible');
-    document.getElementById('hint').textContent = '✓ = got it (remove) | ✗ = review again';
+    document.getElementById('hint').innerHTML = 'Click or <b>Space</b> to flip &nbsp;·&nbsp; <b>←</b> keep in stack &nbsp;·&nbsp; <b>→</b> got it';
   } else {
     actions.classList.remove('visible');
   }
 }
 
 function markRight() {
-  removed.add(currentIdx);
-  nextCard();
+  slideCard('right', () => {
+    removed.add(currentIdx);
+    nextCard();
+  });
 }
 
 function markWrong() {
-  nextCard();
+  slideCard('left', () => {
+    nextCard();
+  });
+}
+
+function slideCard(direction, callback) {
+  const flashcard = document.getElementById('flashcard');
+  const cls = direction === 'right' ? 'slide-right' : 'slide-left';
+  flashcard.classList.add(cls);
+  flashcard.style.pointerEvents = 'none';
+  document.getElementById('actions').classList.remove('visible');
+
+  setTimeout(() => {
+    // Hide the card completely, remove flipped BEFORE it becomes visible again
+    flashcard.style.transition = 'none';
+    flashcard.style.opacity = '0';
+    flashcard.classList.remove(cls);
+    flashcard.classList.remove('flipped');
+
+    // Force a reflow so the browser applies the above changes instantly
+    void flashcard.offsetWidth;
+
+    // Now update card content with card still invisible
+    callback();
+
+    // Restore and fade in
+    flashcard.style.pointerEvents = '';
+    requestAnimationFrame(() => {
+      flashcard.style.transition = 'opacity 0.2s ease';
+      flashcard.style.opacity = '1';
+      // Clean up inline transition after fade-in
+      setTimeout(() => { flashcard.style.transition = ''; }, 220);
+    });
+  }, 350);
 }
 
 function nextCard() {
@@ -285,4 +324,22 @@ function toggleCardDetail() {
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
   filterCards();
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    // Don't fire if user is interacting with a select/button
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON') return;
+    const flashcard = document.getElementById('flashcard');
+    const isFlipped = flashcard.classList.contains('flipped');
+    if (e.code === 'Space') {
+      e.preventDefault();
+      flipCard();
+    } else if (e.code === 'ArrowLeft' && isFlipped) {
+      e.preventDefault();
+      markWrong();
+    } else if (e.code === 'ArrowRight' && isFlipped) {
+      e.preventDefault();
+      markRight();
+    }
+  });
 });

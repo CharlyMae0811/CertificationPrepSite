@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock Exam — AWS Solutions Architect</title>
+<!-- Storage bridge: shares quiz progress across pages in every browser,
+     including Firefox on local files (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--paper);
+  min-height: 100vh; padding: 32px 20px;
+  display: flex; flex-direction: column; align-items: center; color: var(--ink);
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  width: 650px; max-width: 94vw; margin-bottom: 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn { font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; cursor: pointer; box-shadow: 0 2px 12px rgba(22,19,15,0.04); }
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu { display: none; flex-direction: column; gap: 2px; margin-top: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px; box-shadow: 0 2px 12px rgba(22,19,15,0.08); }
+.nav-menu.open { display: flex; }
+.nav-link { font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: var(--ink); text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s; }
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+h1 {
+  font-family: 'Fraunces', serif; font-weight: 300; font-size: 26pt;
+  letter-spacing: -0.5px; color: var(--ink);
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.page-sub {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.timer-bar {
+  position: sticky; top: 0; z-index: 50; width: 100%; max-width: 700px;
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 18px; margin-bottom: 20px;
+  background: #fff;
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.timer-bar.visible { display: flex; }
+.timer { font-family: 'Fraunces', serif; font-size: 16pt; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.timer.warning { color: #b5442a; }
+.timer-btns { display: flex; gap: 8px; }
+.timer-btn { font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; padding: 6px 14px; border-radius: 6px; cursor: pointer; border: 1px solid var(--line); transition: all 0.15s; }
+.timer-btn.pause { color: var(--ink); background: #fff; }
+.timer-btn.pause:hover { border-color: var(--accent); color: var(--accent); }
+.timer-btn.submit { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.timer-btn.submit:hover { background: var(--accent); border-color: var(--accent); }
+.progress-text { font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; letter-spacing: 1px; color: var(--muted); }
+
+.start-screen { text-align: center; max-width: 500px; }
+.start-screen h2 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 16pt; color: var(--ink); margin-bottom: 8px; letter-spacing: -0.2px; }
+.start-screen p { font-size: 9.5pt; color: var(--muted); margin-bottom: 6px; line-height: 1.6; }
+.start-screen .info { margin: 16px 0; padding: 14px; background: #fff; border-radius: 10px; border: 1px solid var(--line); text-align: left; font-size: 9pt; color: #4a453c; box-shadow: 0 2px 12px rgba(22,19,15,0.04); }
+.start-screen .info b { color: var(--ink); }
+.src-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.src-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted);
+}
+.src-chip {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);
+  background: #fff; border: 1px dashed var(--line);
+  padding: 7px 10px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+}
+.src-chip.on { color: var(--accent); border: 1px solid var(--accent); background: rgba(199,91,18,0.07); }
+.src-chip:hover { border-color: var(--accent); }
+.start-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 9.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--paper);
+  background: var(--ink); border: 1px solid var(--ink);
+  padding: 14px 36px; border-radius: 10px; cursor: pointer; margin-top: 16px; transition: background 0.15s;
+}
+.start-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+.exam-card {
+  display: none; width: 650px; max-width: 94vw;
+  background: #fff;
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04); padding: 24px; margin-bottom: 12px;
+}
+.exam-card.visible { display: block; }
+.eq-num { font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 8px; }
+.eq-text { font-size: 10.5pt; font-weight: 600; color: var(--ink); line-height: 1.5; margin-bottom: 16px; }
+.eq-options { display: flex; flex-direction: column; gap: 8px; }
+.eq-option {
+  padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
+  background: #fff; cursor: pointer; font-size: 9.5pt; color: #4a453c;
+  transition: all 0.15s; line-height: 1.4; display: flex; align-items: center; gap: 8px;
+}
+.eq-option:hover { border-color: var(--accent); }
+.eq-option.selected { border-color: var(--ink); background: rgba(199,91,18,0.04); }
+.eq-option .checkbox { width: 16px; height: 16px; border: 1px solid var(--line); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+.eq-option.selected .checkbox { border-color: var(--ink); color: var(--ink); }
+
+.eq-nav { display: none; gap: 12px; margin-top: 8px; }
+.eq-nav.visible { display: flex; }
+.eq-nav-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 8px 18px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+}
+.eq-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+.eq-nav-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+.results-screen { display: none; width: 650px; max-width: 94vw; text-align: center; }
+.results-screen.visible { display: block; }
+.results-box {
+  padding: 24px; background: #fff;
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04); margin-bottom: 20px;
+}
+.results-box h2 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 20pt; margin-bottom: 4px; letter-spacing: -0.3px; }
+.results-box h2.pass { color: #3d7a4a; }
+.results-box h2.fail { color: #b5442a; }
+.results-box p[style] { color: var(--ink) !important; }
+.results-box .score-detail { font-size: 10pt; color: var(--muted) !important; margin-top: 8px; }
+.results-screen > h3[style] { font-family: 'Fraunces', serif !important; color: var(--ink) !important; font-weight: 600; }
+.domain-breakdown { text-align: left; margin-top: 16px; }
+.domain-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 9pt; }
+.domain-row .d-name { color: var(--ink); font-weight: 500; }
+.domain-row .d-score { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 8.5pt; }
+.domain-row .d-score.good { color: #3d7a4a; }
+.domain-row .d-score.bad { color: #b5442a; }
+
+.review-item { text-align: left; padding: 16px; margin-bottom: 10px; background: #fff; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 2px 12px rgba(22,19,15,0.04); }
+.review-item.correct { border-left: 4px solid #3d7a4a; }
+.review-item.wrong { border-left: 4px solid #b5442a; }
+.ri-q { font-size: 9.5pt; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.ri-answer { font-size: 9pt; color: #4a453c; }
+.ri-answer b { color: #3d7a4a; }
+.ri-answer .wrong-pick { color: #b5442a; text-decoration: line-through; }
+.ri-explanation { font-size: 8.5pt; color: var(--muted); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AIPractitioner/index.html" class="nav-link" style="color:var(--muted);">AI Practitioner</a>
+    <a href="../AIBusinessStrategist/index.html" class="nav-link" style="color:var(--muted);">AI Business Strategist</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="overview.html" class="nav-link">Overview</a>
+    <a href="cheatsheet.html" class="nav-link">Cheat Sheet</a>
+    <a href="flashcards.html" class="nav-link">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link active">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link">History</a>
+  </div>
+</nav>
+
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> SAA-C03</span>
+  <span>maedler</span>
+</div>
+
+<h1 style="margin-bottom:4px;">Mock <em>Exam</em></h1>
+<p class="page-sub" style="margin-bottom:24px;">Simulate the real SAA-C03 exam experience</p>
+
+<div class="start-screen" id="startScreen">
+  <h2>Ready to take a mock exam?</h2>
+  <div class="info">
+    <p><b>65 questions</b> selected by domain weight:</p>
+    <p>D1: Design Secure Architectures — 20 questions (30%)</p>
+    <p>D2: Design Resilient Architectures — 17 questions (26%)</p>
+    <p>D3: Design High-Performing Architectures — 16 questions (24%)</p>
+    <p>D4: Design Cost-Optimized Architectures — 12 questions (20%)</p>
+    <p style="margin-top:8px;"><b>130 minutes</b> · Timer can be paused · Pass mark: 72% (720/1000)</p>
+    <p>No live feedback — review all answers after submission.</p>
+  </div>
+  <div class="src-group" style="justify-content:center; margin-bottom:16px;">
+    <span class="src-label">Sources:</span>
+    <button class="src-chip on" id="src-aws" onclick="toggleSource('aws')">AWS Practice</button>
+    <button class="src-chip on" id="src-ai" onclick="toggleSource('ai')">AI Generated</button>
+    <button class="src-chip on" id="src-dojo" onclick="toggleSource('dojo')">Dojo</button>
+    <button class="src-chip on" id="src-udemy" onclick="toggleSource('udemy')">Udemy</button>
+  </div>
+  <button class="start-btn" onclick="startExam()">Start Exam</button>
+</div>
+
+<div class="timer-bar" id="timerBar">
+  <span class="timer" id="timerDisplay">130:00</span>
+  <span class="progress-text" id="progressText">1 / 65</span>
+  <div class="timer-btns">
+    <button class="timer-btn pause" id="pauseBtn" onclick="togglePause()">Pause</button>
+    <button class="timer-btn submit" onclick="confirmSubmit()">Submit Exam</button>
+  </div>
+</div>
+
+<div class="exam-card" id="examCard">
+  <div class="eq-num" id="eqNum"></div>
+  <div class="eq-text" id="eqText"></div>
+  <div class="eq-options" id="eqOptions"></div>
+</div>
+<div class="eq-nav" id="eqNav">
+  <button class="eq-nav-btn" id="prevBtn" onclick="prevQ()">← Previous</button>
+  <button class="eq-nav-btn" id="nextBtn" onclick="nextQ()">Next →</button>
+</div>
+
+<div class="results-screen" id="resultsScreen"></div>
+
+<script src="quiz-data.js"></script>
+<script src="duplicates.js"></script>
+<script src="curated.js"></script>
+<script src="match-board.js"></script>
+<script src="mock-exam-engine.js"></script>
+<script src="mock-exam-flags.js"></script>
+<script>CertPrepStudy.mountRepetitionToggle();</script>
+</body>
+</html>

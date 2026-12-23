@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History — AWS Solutions Architect</title>
+<!-- Storage bridge: shares quiz progress across pages in every browser,
+     including Firefox on local files (see storage-bridge.js). Must load first. -->
+<script src="storage-bridge.js"></script>
+<script src="study-core.js"></script>
+<script src="sync.js" defer></script>
+<script src="mascot.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #16130f;
+  --paper: #f4f1ea;
+  --line: #d8d2c4;
+  --accent: #c75b12;
+  --muted: #8a8275;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--paper);
+  min-height: 100vh; padding: 32px 20px;
+  display: flex; flex-direction: column; align-items: center; color: var(--ink);
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 88px;
+  opacity: 0.25;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+.page-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  width: 800px; max-width: 94vw; margin-bottom: 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.page-meta .dot { color: var(--accent); }
+
+.burger-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+.burger-btn {
+  font-size: 16pt; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.burger-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-menu {
+  display: none; flex-direction: column; gap: 2px; margin-top: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.08);
+}
+.nav-menu.open { display: flex; }
+.nav-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: color 0.15s;
+}
+.nav-link:hover { color: var(--accent); }
+.nav-link.active { color: var(--accent); }
+.nav-divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+h1 {
+  font-family: 'Fraunces', serif; font-weight: 300; font-size: 26pt;
+  letter-spacing: -0.5px; color: var(--ink);
+}
+h1 em { font-style: italic; font-weight: 600; color: var(--accent); }
+.page-sub {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.controls-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+  margin-bottom: 20px; padding: 12px 20px;
+  background: rgba(255,255,255,0.6);
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.controls-bar select {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500; color: var(--ink);
+  letter-spacing: 0.5px;
+  padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer;
+}
+.controls-bar select:hover { border-color: var(--accent); }
+.ctrl-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 8pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+}
+.ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ctrl-btn.danger { color: #b5442a; border-color: rgba(181,68,42,0.35); }
+.ctrl-btn.danger:hover { background: rgba(181,68,42,0.07); border-color: #b5442a; }
+
+/* Tab buttons: JS sets an inline blue underline — remap it to accent */
+#tabQuiz, #tabExam, #tabProgress, #tabBookmarks { border-bottom-color: var(--accent) !important; border-radius: 8px 8px 0 0; }
+
+.summary { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+.stat-box {
+  padding: 14px 20px; border-radius: 10px; text-align: center;
+  background: #fff;
+  border: 1px solid var(--line); box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+  min-width: 120px;
+}
+.stat-box .num { font-family: 'Fraunces', serif; font-size: 20pt; font-weight: 600; color: var(--ink); }
+.stat-box .label {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+.history-table { width: 100%; max-width: 800px; border-collapse: collapse; }
+.history-table th {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
+  padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--ink);
+}
+.history-table td { padding: 8px 12px; font-size: 9.5pt; border-bottom: 1px solid var(--line); }
+.history-table tr:hover td { background: rgba(199,91,18,0.035); }
+.tag {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--accent); background: rgba(199,91,18,0.08); padding: 2px 6px; border-radius: 3px;
+}
+.bar-container { display: flex; align-items: center; gap: 6px; }
+.bar { height: 8px; border-radius: 4px; min-width: 2px; }
+.bar.correct { background: #3d7a4a; }
+.bar.wrong { background: #b5442a; }
+.empty-state { text-align: center; color: var(--muted); padding: 40px; font-size: 11pt; }
+.chart-card {
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(22,19,15,0.04);
+}
+.chart-title {
+  font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--ink); margin-bottom: 2px;
+}
+.chart-legend {
+  font-family: 'JetBrains Mono', monospace; font-size: 6.5pt; letter-spacing: 0.5px;
+  color: var(--muted); margin-bottom: 10px;
+}
+
+
+/* Remap JS-injected inline colors to the new palette (JS code untouched) */
+[style*="#4aad6a"] { color: #3d7a4a !important; }
+[style*="#d64a6a"] { color: #b5442a !important; }
+[style*="#2e86c1"] { color: var(--accent) !important; }
+[style*="#1a3d5c"] { color: var(--ink) !important; }
+[style*="#5a7a8a"] { color: var(--muted) !important; }
+button[style*="#d64a6a"] { background: rgba(181,68,42,0.07) !important; border-color: rgba(181,68,42,0.35) !important; }
+#bookmarksContent > div > div { background: #fff !important; border-color: var(--line) !important; }
+</style>
+</head>
+<body>
+
+<nav class="burger-nav">
+  <button class="burger-btn" onclick="document.querySelector('.nav-menu').classList.toggle('open')">&#9776;</button>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link" style="color:var(--accent);">← All Certifications</a>
+    <a href="../AIPractitioner/index.html" class="nav-link" style="color:var(--muted);">AI Practitioner</a>
+    <a href="../AIBusinessStrategist/index.html" class="nav-link" style="color:var(--muted);">AI Business Strategist</a>
+    <div class="nav-divider"></div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="overview.html" class="nav-link">Overview</a>
+    <a href="cheatsheet.html" class="nav-link">Cheat Sheet</a>
+    <a href="flashcards.html" class="nav-link">Flashcards</a>
+    <a href="quiz.html" class="nav-link">Quiz Me</a>
+    <a href="mock-exam.html" class="nav-link">Mock Exam</a>
+    <a href="questions.html" class="nav-link">Questions</a>
+    <a href="history.html" class="nav-link active">History</a>
+  </div>
+</nav>
+
+<div class="page-meta">
+  <span>Exam Prep <span class="dot">&bull;</span> SAA-C03</span>
+  <span>maedler</span>
+</div>
+
+<h1 style="margin-bottom:4px;">His<em>tory</em></h1>
+<p class="page-sub" style="margin-bottom:20px;">Your performance tracked across sessions</p>
+
+<div style="display:flex; gap:8px; margin-bottom:20px;">
+  <button class="ctrl-btn" id="tabQuiz" onclick="showTab('quiz')" style="border-bottom:2px solid #2e86c1;">Quiz History</button>
+  <button class="ctrl-btn" id="tabExam" onclick="showTab('exam')">Mock Exams</button>
+  <button class="ctrl-btn" id="tabProgress" onclick="showTab('progress')">Progress</button>
+  <button class="ctrl-btn" id="tabBookmarks" onclick="showTab('bookmarks')">Bookmarked</button>
+</div>
+
+<div class="controls-bar">
+  <select id="sessionFilter" onchange="renderHistory()">
+    <option value="all">All time</option>
+  </select>
+  <button class="ctrl-btn" onclick="newSession()">+ New Review Session</button>
+  <select id="filterSection" onchange="renderHistory()">
+    <option value="all">All Sections</option>
+    <option value="services">All Services</option>
+    <option value="concepts">All Concepts</option>
+    <option value="s1">1. Compute</option>
+    <option value="s2">2. Storage</option>
+    <option value="s3">3. Networking</option>
+    <option value="s4">4. Databases</option>
+    <option value="s5">5. Security</option>
+    <option value="s6">6. High Availability</option>
+    <option value="s7">7. Cost Optimization</option>
+    <option value="s8">8. App Integration</option>
+    <option value="s9">9. Analytics</option>
+  </select>
+  <select id="filterStatus" onchange="renderHistory()">
+    <option value="all">All</option>
+    <option value="struggling">Struggling (>50% wrong)</option>
+    <option value="mastered">Mastered (100% correct)</option>
+    <option value="never">Never answered</option>
+  </select>
+  <button class="ctrl-btn" onclick="exportData()">Export Data</button>
+  <button class="ctrl-btn" onclick="document.getElementById('importFile').click()">Import Data</button>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
+  <button class="ctrl-btn danger" onclick="resetHistory()">Reset All History</button>
+</div>
+
+<div id="quizTab">
+  <div class="summary" id="summary"></div>
+  <div id="content"></div>
+</div>
+
+<div id="examTab" style="display:none; width:100%; max-width:800px;">
+  <div class="summary" id="examSummary"></div>
+  <div id="examContent"></div>
+</div>
+
+
+<div id="progressTab" style="display:none; width:100%; max-width:800px;">
+  <div class="controls-bar">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:7.5pt;letter-spacing:1px;text-transform:uppercase;color:var(--muted);">Measure from:</span>
+    <select id="sinceFilter" onchange="renderProgress()">
+      <option value="all">All time</option>
+    </select>
+    <button class="ctrl-btn" onclick="newSession()">+ New Review Session</button>
+  </div>
+  <div class="summary" id="progressSummary"></div>
+  <div class="chart-card">
+    <div class="chart-title">Daily accuracy &amp; volume &mdash; quiz answers</div>
+    <div class="chart-legend">line = accuracy % &middot; bars = answers per day &middot; blue dashed = review session start</div>
+    <div id="accChart"></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Mock exam scores over time</div>
+    <div class="chart-legend">green dot = pass &middot; red dot = fail &middot; dashed = pass mark</div>
+    <div id="examChart"></div>
+  </div>
+</div>
+
+<div id="bookmarksTab" style="display:none; width:100%; max-width:800px;">
+  <div id="bookmarksContent"></div>
+</div>
+
+<script src="quiz-data.js"></script>
+<script src="question-keys.js"></script>
+<script>
+const sectionLabels = {
+  s1:"1. Compute", s2:"2. Storage", s3:"3. Networking", s4:"4. Databases",
+  s5:"5. Security", s6:"6. High Availability", s7:"7. Cost Optimization",
+  s8:"8. App Integration", s9:"9. Analytics", concepts:"Concepts"
+};
+
+function getSessions() {
+  return JSON.parse(localStorage.getItem('saaQuizSessions') || '[]');
+}
+
+function getHistory() {
+  const sel = document.getElementById('sessionFilter').value;
+  if (sel === 'all') return JSON.parse(localStorage.getItem('saaQuizHistory') || '{}');
+  const sessions = getSessions();
+  const s = sessions[parseInt(sel)];
+  return s ? s.history : {};
+}
+
+function newSession() {
+  const sessions = getSessions();
+  const defaultName = 'Session ' + (sessions.length + 1);
+  const name = prompt('Name for the new session:', defaultName);
+  if (name === null) return;
+  sessions.push({name: name || defaultName, started: new Date().toISOString(), history: {}});
+  localStorage.setItem('saaQuizSessions', JSON.stringify(sessions));
+  populateSessionFilter();
+  document.getElementById('sessionFilter').value = String(sessions.length - 1);
+  renderHistory();
+  renderProgress();
+}
+
+function populateSessionFilter() {
+  const sel = document.getElementById('sessionFilter');
+  const sessions = getSessions();
+  const current = sel.value;
+  let html = '<option value="all">All time</option>';
+  sessions.forEach((s, i) => {
+    const date = new Date(s.started).toLocaleDateString();
+    const activeTag = i === sessions.length - 1 ? ' — active' : '';
+    html += `<option value="${i}">${s.name} (${date})${activeTag}</option>`;
+  });
+  sel.innerHTML = html;
+  // Restore selection if still valid
+  if (current && (current === 'all' || parseInt(current) < sessions.length)) sel.value = current;
+}
+
+function resetHistory() {
+  if (confirm('This will delete ALL quiz history including all sessions. Are you sure?')) {
+    localStorage.removeItem('saaQuizHistory');
+    localStorage.removeItem('saaQuizSessions');
+    localStorage.removeItem('saaQuizEvents');
+    populateSessionFilter();
+    renderHistory();
+  }
+}
+
+function renderHistory() {
+  const history = getHistory();
+  const filterSection = document.getElementById('filterSection').value;
+  const filterStatus = document.getElementById('filterStatus').value;
+
+  // "Never answered": compare the full question bank against answered keys
+  if (filterStatus === 'never') {
+    const answeredKeys = new Set(Object.keys(history));
+    let qs = quizQuestions;
+    if (filterSection === 'services') qs = qs.filter(q => q.group === 'services');
+    else if (filterSection === 'concepts') qs = qs.filter(q => q.group === 'concepts');
+    else if (filterSection !== 'all') qs = qs.filter(q => q.section === filterSection);
+    const never = qs.filter(q => !answeredKeys.has(qKeyOf(q)));
+
+    document.getElementById('summary').innerHTML = `
+      <div class="stat-box"><div class="num">${never.length}</div><div class="label">Never Answered</div></div>
+      <div class="stat-box"><div class="num">${qs.length - never.length}</div><div class="label">Seen At Least Once</div></div>
+      <div class="stat-box"><div class="num">${qs.length}</div><div class="label">Questions In Scope</div></div>
+    `;
+    if (never.length === 0) {
+      document.getElementById('content').innerHTML = '<div class="empty-state">Nothing left — you have answered every question in this scope at least once.</div>';
+      return;
+    }
+    let nHtml = '<table class="history-table"><thead><tr><th>Topic</th><th>Section</th><th>Question</th></tr></thead><tbody>';
+    never.forEach(q => {
+      const preview = q.q.length > 90 ? q.q.substring(0, 90) + '…' : q.q;
+      nHtml += `<tr>
+        <td><b>${q.related || ''}</b></td>
+        <td><span class="tag">${sectionLabels[q.section] || q.section}</span></td>
+        <td style="font-size:9pt;color:#4a453c;">${preview.replace(/</g,'&lt;')}</td>
+      </tr>`;
+    });
+    nHtml += '</tbody></table>';
+    document.getElementById('content').innerHTML = nHtml;
+    return;
+  }
+
+  let entries = Object.entries(history).map(([key, val]) => ({key, ...val}));
+
+  if (filterSection === 'services') entries = entries.filter(e => e.group === 'services');
+  else if (filterSection === 'concepts') entries = entries.filter(e => e.group === 'concepts');
+  else if (filterSection !== 'all') entries = entries.filter(e => e.section === filterSection);
+
+  if (filterStatus === 'struggling') entries = entries.filter(e => e.wrong > e.correct);
+  else if (filterStatus === 'mastered') entries = entries.filter(e => e.wrong === 0 && e.correct > 0);
+
+  const totalAnswered = entries.reduce((s, e) => s + e.correct + e.wrong, 0);
+  const totalCorrect = entries.reduce((s, e) => s + e.correct, 0);
+  const totalWrong = entries.reduce((s, e) => s + e.wrong, 0);
+  const pct = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+  document.getElementById('summary').innerHTML = `
+    <div class="stat-box"><div class="num">${entries.length}</div><div class="label">Topics Attempted</div></div>
+    <div class="stat-box"><div class="num">${totalAnswered}</div><div class="label">Total Answers</div></div>
+    <div class="stat-box"><div class="num" style="color:#4aad6a">${totalCorrect}</div><div class="label">Correct</div></div>
+    <div class="stat-box"><div class="num" style="color:#d64a6a">${totalWrong}</div><div class="label">Wrong</div></div>
+    <div class="stat-box"><div class="num">${pct}%</div><div class="label">Accuracy</div></div>
+  `;
+
+  if (entries.length === 0) {
+    document.getElementById('content').innerHTML = '<div class="empty-state">No history yet. Go take a quiz and your results will appear here.</div>';
+    return;
+  }
+
+  entries.sort((a, b) => {
+    const aRatio = a.correct / (a.correct + a.wrong);
+    const bRatio = b.correct / (b.correct + b.wrong);
+    return aRatio - bRatio || (b.correct + b.wrong) - (a.correct + a.wrong);
+  });
+
+  let html = '<table class="history-table"><thead><tr><th>Topic</th><th>Section</th><th>Correct</th><th>Wrong</th><th>Performance</th></tr></thead><tbody>';
+  entries.forEach(e => {
+    const total = e.correct + e.wrong;
+    const cPct = Math.round((e.correct / total) * 100);
+    const wPct = 100 - cPct;
+    html += `<tr>
+      <td><b>${e.related || e.key}</b></td>
+      <td><span class="tag">${sectionLabels[e.section] || e.section}</span></td>
+      <td style="color:#4aad6a;font-weight:600">${e.correct}</td>
+      <td style="color:#d64a6a;font-weight:600">${e.wrong}</td>
+      <td><div class="bar-container"><div class="bar correct" style="width:${cPct}px"></div><div class="bar wrong" style="width:${wPct}px"></div><span style="font-size:8pt;color:#5a7a8a">${cPct}%</span></div></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('content').innerHTML = html;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  populateSessionFilter();
+  renderHistory();
+});
+
+function showTab(tab) {
+  const tabs = {quiz:'quizTab', exam:'examTab', progress:'progressTab', bookmarks:'bookmarksTab'};
+  const btns = {quiz:'tabQuiz', exam:'tabExam', progress:'tabProgress', bookmarks:'tabBookmarks'};
+  Object.entries(tabs).forEach(([k, id]) => { document.getElementById(id).style.display = tab === k ? 'block' : 'none'; });
+  Object.entries(btns).forEach(([k, id]) => { document.getElementById(id).style.borderBottom = tab === k ? '2px solid #c75b12' : 'none'; });
+  if (tab === 'exam') renderExamHistory();
+  if (tab === 'progress') renderProgress();
+  if (tab === 'bookmarks') renderBookmarks();
+}
+
+function bookmarkText(key) {
+  const q = quizQuestions.find(x => qKeyOf(x) === key);
+  return q ? q.q.substring(0, 80) : key;
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function renderBookmarks() {
+  const bookmarks = JSON.parse(localStorage.getItem('saaQuizBookmarks') || '[]');
+  const contentEl = document.getElementById('bookmarksContent');
+
+  if (bookmarks.length === 0) {
+    contentEl.innerHTML = '<div class="empty-state">No bookmarked questions yet. Bookmark questions in Quiz Me or Mock Exam review.</div>';
+    return;
+  }
+
+  let html = '<p style="font-size:9pt;color:#5a7a8a;margin-bottom:12px;">' + bookmarks.length + ' bookmarked question(s)</p>';
+  html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+  bookmarks.forEach((qKey, i) => {
+    html += `<div style="padding:12px;background:rgba(255,255,255,0.5);border-radius:8px;border:1px solid rgba(46,134,193,0.15);display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <span style="font-size:9pt;color:#1a3d5c;">${i+1}. ${esc(bookmarkText(qKey))}...</span>
+      <button onclick="removeBookmark(${i})" style="font-family:Inter,sans-serif;font-size:8pt;color:#d64a6a;background:rgba(214,74,106,0.08);border:1px solid rgba(214,74,106,0.2);padding:4px 8px;border-radius:4px;cursor:pointer;white-space:nowrap;">Remove</button>
+    </div>`;
+  });
+  html += '</div>';
+  html += '<button class="ctrl-btn danger" style="margin-top:16px;" onclick="if(confirm(\'Clear all bookmarks?\')){localStorage.removeItem(\'saaQuizBookmarks\');renderBookmarks();}">Clear All Bookmarks</button>';
+  html += '<br><a href="quiz.html?mode=bookmarked" style="display:inline-block;margin-top:12px;font-size:9pt;color:#2e86c1;font-weight:600;text-decoration:none;">→ Quiz bookmarked questions</a>';
+  contentEl.innerHTML = html;
+}
+
+function removeBookmark(idx) {
+  let bookmarks = JSON.parse(localStorage.getItem('saaQuizBookmarks') || '[]');
+  bookmarks.splice(idx, 1);
+  localStorage.setItem('saaQuizBookmarks', JSON.stringify(bookmarks));
+  renderBookmarks();
+}
+
+function renderExamHistory() {
+  const exams = JSON.parse(localStorage.getItem('saaMockExamHistory') || '[]');
+  const summaryEl = document.getElementById('examSummary');
+  const contentEl = document.getElementById('examContent');
+
+  if (exams.length === 0) {
+    summaryEl.innerHTML = '';
+    contentEl.innerHTML = '<div class="empty-state">No mock exams taken yet. Go take one!</div>';
+    return;
+  }
+
+  const passCount = exams.filter(e => e.passed).length;
+  const avgScore = Math.round(exams.reduce((s, e) => s + e.score, 0) / exams.length);
+  const bestScore = Math.max(...exams.map(e => e.score));
+
+  summaryEl.innerHTML = `
+    <div class="stat-box"><div class="num">${exams.length}</div><div class="label">Exams Taken</div></div>
+    <div class="stat-box"><div class="num" style="color:${passCount > 0 ? '#4aad6a' : '#d64a6a'}">${passCount}</div><div class="label">Passed</div></div>
+    <div class="stat-box"><div class="num">${avgScore}%</div><div class="label">Average</div></div>
+    <div class="stat-box"><div class="num">${bestScore}%</div><div class="label">Best Score</div></div>
+  `;
+
+  const domainLabels = {d1:'D1:Secure', d2:'D2:Resilient', d3:'D3:Perform', d4:'D4:Cost'};
+  let html = '<table class="history-table"><thead><tr><th>Date</th><th>Score</th><th>Result</th><th>Time</th><th>Domains</th></tr></thead><tbody>';
+  exams.slice().reverse().forEach(e => {
+    const date = new Date(e.date).toLocaleDateString();
+    const min = Math.floor(e.timeTaken / 60);
+    let domainStr = '';
+    if (e.domainScores) {
+      domainStr = Object.entries(e.domainScores)
+        .filter(([_, v]) => v.total > 0)
+        .map(([d, v]) => {
+          const p = Math.round((v.correct/v.total)*100);
+          return `<span style="color:${p>=72?'#4aad6a':'#d64a6a'}">${domainLabels[d] || d}:${p}%</span>`;
+        }).join(' ');
+    }
+    html += `<tr>
+      <td>${date}</td>
+      <td style="font-weight:600;">${e.score}%</td>
+      <td style="color:${e.passed?'#4aad6a':'#d64a6a'};font-weight:600;">${e.passed?'PASS':'FAIL'}</td>
+      <td>${min}m</td>
+      <td style="font-size:8pt;">${domainStr}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  html += '<button class="ctrl-btn danger" style="margin-top:12px;" onclick="if(confirm(\'Clear all mock exam history?\')){localStorage.removeItem(\'saaMockExamHistory\');renderExamHistory();}">Reset Exam History</button>';
+  contentEl.innerHTML = html;
+}
+
+// ================= Progress tab: review sessions, charts, since-checkpoint stats =================
+const PKEYS = {events:'saaQuizEvents', sessions:'saaQuizSessions', exams:'saaMockExamHistory', passMark:72};
+const escT = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function getEvents() { return JSON.parse(localStorage.getItem(PKEYS.events) || '[]'); }
+function getExams() { return JSON.parse(localStorage.getItem(PKEYS.exams) || '[]'); }
+function getAllSessions() { return JSON.parse(localStorage.getItem(PKEYS.sessions) || '[]'); }
+
+function populateSinceFilter() {
+  const sel = document.getElementById('sinceFilter');
+  const cur = sel.value;
+  let html = '<option value="all">All time</option>';
+  getAllSessions().forEach((s, i) => {
+    html += '<option value="' + i + '">Since "' + escT(s.name) + '" (' + new Date(s.started).toLocaleDateString() + ')</option>';
+  });
+  sel.innerHTML = html;
+  if (cur === 'all' || (cur !== '' && parseInt(cur) < getAllSessions().length)) sel.value = cur || 'all';
+}
+
+function renderProgress() {
+  populateSinceFilter();
+  const sel = document.getElementById('sinceFilter');
+  const sessions = getAllSessions();
+  let cutoff = 0, label = 'total';
+  if (sel.value !== 'all' && sessions[parseInt(sel.value)]) {
+    cutoff = new Date(sessions[parseInt(sel.value)].started).getTime();
+    label = 'since checkpoint';
+  }
+
+  const events = getEvents();
+  const after = events.filter(e => e.t >= cutoff);
+  const before = events.filter(e => e.t < cutoff);
+  const acc = arr => arr.length ? Math.round(arr.filter(e => e.ok).length / arr.length * 100) : null;
+  const accAfter = acc(after), accBefore = acc(before);
+  let delta = null;
+  if (accAfter !== null && accBefore !== null) delta = accAfter - accBefore;
+
+  const exams = getExams();
+  const eT = e => new Date(e.date).getTime();
+  const exAfter = exams.filter(e => eT(e) >= cutoff);
+  const exBefore = exams.filter(e => eT(e) < cutoff);
+  const avg = arr => arr.length ? Math.round(arr.reduce((s, e) => s + e.score, 0) / arr.length) : null;
+  const avgAfter = avg(exAfter), avgBefore = avg(exBefore);
+  let exDelta = null;
+  if (avgAfter !== null && avgBefore !== null) exDelta = avgAfter - avgBefore;
+
+  const dCol = d => d > 0 ? '#3d7a4a' : (d < 0 ? '#b5442a' : 'inherit');
+  const dStr = d => d === null ? '&mdash;' : (d >= 0 ? '+' : '') + d + ' pts';
+  document.getElementById('progressSummary').innerHTML =
+    '<div class="stat-box"><div class="num">' + after.length + '</div><div class="label">Answers ' + label + '</div></div>' +
+    '<div class="stat-box"><div class="num">' + (accAfter !== null ? accAfter + '%' : '&mdash;') + '</div><div class="label">Accuracy</div></div>' +
+    '<div class="stat-box"><div class="num" style="color:' + dCol(delta ?? 0) + '">' + dStr(delta) + '</div><div class="label">Accuracy vs. before</div></div>' +
+    '<div class="stat-box"><div class="num">' + exAfter.length + '</div><div class="label">Mock exams</div></div>' +
+    '<div class="stat-box"><div class="num">' + (avgAfter !== null ? avgAfter + '%' : '&mdash;') + '</div><div class="label">Avg exam score</div></div>' +
+    '<div class="stat-box"><div class="num" style="color:' + dCol(exDelta ?? 0) + '">' + dStr(exDelta) + '</div><div class="label">Exams vs. before</div></div>';
+
+  drawAccuracyChart(events, sessions, cutoff);
+  drawExamChart(exams, cutoff);
+}
+
+function drawAccuracyChart(events, sessions, cutoff) {
+  const el = document.getElementById('accChart');
+  if (events.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="padding:24px;font-size:9.5pt;">No timestamped answers yet &mdash; they are recorded from now on. Take a quiz and this chart fills up.</div>';
+    return;
+  }
+  const DAY = 86400000;
+  const days = {};
+  events.forEach(e => {
+    const d = new Date(e.t);
+    const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    if (!days[t]) days[t] = {n:0, c:0, t:t};
+    days[t].n++;
+    if (e.ok) days[t].c++;
+  });
+  const pts = Object.values(days).sort((a, b) => a.t - b.t);
+  const W = 760, H = 220, padL = 34, padR = 12, padT = 18, padB = 26;
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t + DAY;
+  const span = Math.max(t1 - t0, DAY);
+  const x = t => padL + (t - t0) / span * (W - padL - padR);
+  const y = v => padT + (100 - v) / 100 * (H - padT - padB);
+  const maxN = Math.max(...pts.map(p => p.n));
+  const barTop = n => (H - padB) - (n / maxN) * (H - padT - padB) * 0.45;
+  let svg = '';
+  if (cutoff > t0 && cutoff < t1) {
+    svg += '<rect x="' + padL + '" y="' + padT + '" width="' + (x(cutoff) - padL) + '" height="' + (H - padT - padB) + '" fill="rgba(138,130,117,0.08)"/>';
+  }
+  [0, 25, 50, 75, 100].forEach(v => {
+    svg += '<line x1="' + padL + '" y1="' + y(v) + '" x2="' + (W - padR) + '" y2="' + y(v) + '" stroke="#d8d2c4" stroke-width="0.6" stroke-dasharray="2,3"/>' +
+           '<text x="' + (padL - 5) + '" y="' + (y(v) + 2.5) + '" text-anchor="end" font-size="7" fill="#8a8275">' + v + '</text>';
+  });
+  const bw = Math.max(3, Math.min(18, (W - padL - padR) / pts.length * 0.5));
+  pts.forEach(p => {
+    const cx = x(p.t + DAY / 2);
+    svg += '<rect x="' + (cx - bw / 2) + '" y="' + barTop(p.n) + '" width="' + bw + '" height="' + ((H - padB) - barTop(p.n)) + '" fill="rgba(138,130,117,0.28)"><title>' + p.n + ' answers</title></rect>';
+  });
+  let path = '';
+  pts.forEach((p, i) => { path += (i ? 'L' : 'M') + x(p.t + DAY / 2).toFixed(1) + ' ' + y(p.c / p.n * 100).toFixed(1) + ' '; });
+  svg += '<path d="' + path + '" fill="none" stroke="#c75b12" stroke-width="1.8"/>';
+  pts.forEach(p => {
+    const pct = Math.round(p.c / p.n * 100);
+    svg += '<circle cx="' + x(p.t + DAY / 2).toFixed(1) + '" cy="' + y(pct).toFixed(1) + '" r="3.2" fill="#c75b12"><title>' + new Date(p.t).toLocaleDateString() + ' &middot; ' + pct + '% of ' + p.n + '</title></circle>';
+  });
+  sessions.forEach(s => {
+    const st = new Date(s.started).getTime();
+    if (st < t0 - DAY || st > t1) return;
+    const cx = x(Math.max(st, t0));
+    svg += '<line x1="' + cx.toFixed(1) + '" y1="' + (padT - 8) + '" x2="' + cx.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#4a6a8a" stroke-width="1" stroke-dasharray="4,3"/>' +
+           '<text x="' + (cx + 3).toFixed(1) + '" y="' + (padT + 1) + '" font-size="6.5" fill="#4a6a8a">' + escT(s.name) + '</text>';
+  });
+  const fmt = t => new Date(t).toLocaleDateString();
+  svg += '<text x="' + padL + '" y="' + (H - 8) + '" font-size="7" fill="#8a8275">' + fmt(t0) + '</text>' +
+         '<text x="' + (W - padR) + '" y="' + (H - 8) + '" text-anchor="end" font-size="7" fill="#8a8275">' + fmt(t1 - DAY) + '</text>';
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;">' + svg + '</svg>';
+}
+
+function drawExamChart(exams, cutoff) {
+  const el = document.getElementById('examChart');
+  if (exams.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="padding:24px;font-size:9.5pt;">No mock exams taken yet.</div>';
+    return;
+  }
+  const W = 760, H = 200, padL = 34, padR = 12, padT = 14, padB = 26;
+  const n = exams.length;
+  const x = i => n === 1 ? padL + (W - padL - padR) / 2 : padL + i / (n - 1) * (W - padL - padR);
+  const y = v => padT + (100 - v) / 100 * (H - padT - padB);
+  let svg = '';
+  [0, 25, 50, 75, 100].forEach(v => {
+    svg += '<line x1="' + padL + '" y1="' + y(v) + '" x2="' + (W - padR) + '" y2="' + y(v) + '" stroke="#d8d2c4" stroke-width="0.6" stroke-dasharray="2,3"/>' +
+           '<text x="' + (padL - 5) + '" y="' + (y(v) + 2.5) + '" text-anchor="end" font-size="7" fill="#8a8275">' + v + '</text>';
+  });
+  svg += '<line x1="' + padL + '" y1="' + y(PKEYS.passMark) + '" x2="' + (W - padR) + '" y2="' + y(PKEYS.passMark) + '" stroke="#3d7a4a" stroke-width="1" stroke-dasharray="5,3"/>' +
+         '<text x="' + (W - padR) + '" y="' + (y(PKEYS.passMark) - 4) + '" text-anchor="end" font-size="6.5" fill="#3d7a4a">pass ' + PKEYS.passMark + '%</text>';
+  let path = '';
+  exams.forEach((e, i) => { path += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(e.score).toFixed(1) + ' '; });
+  svg += '<path d="' + path + '" fill="none" stroke="#c75b12" stroke-width="1.8"/>';
+  exams.forEach((e, i) => {
+    const dim = new Date(e.date).getTime() < cutoff;
+    svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(e.score).toFixed(1) + '" r="4" fill="' + (e.passed ? '#3d7a4a' : '#b5442a') + '" opacity="' + (dim ? 0.3 : 1) + '"><title>' + new Date(e.date).toLocaleDateString() + ' &middot; ' + e.score + '% ' + (e.passed ? 'PASS' : 'FAIL') + '</title></circle>';
+  });
+  svg += '<text x="' + padL + '" y="' + (H - 8) + '" font-size="7" fill="#8a8275">' + new Date(exams[0].date).toLocaleDateString() + '</text>' +
+         '<text x="' + (W - padR) + '" y="' + (H - 8) + '" text-anchor="end" font-size="7" fill="#8a8275">' + new Date(exams[n - 1].date).toLocaleDateString() + '</text>';
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;">' + svg + '</svg>';
+}
+
+
+// ================= Export / Import (move progress between browsers) =================
+function exportData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k.indexOf('cpSync') === 0) continue; // sign-in token + sync state stay on this device
+    data[k] = localStorage.getItem(k);
+  }
+  const blob = new Blob([JSON.stringify({exportedAt: new Date().toISOString(), data: data}, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'solutions-architect-study-data-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importData(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const data = parsed.data || parsed;
+      const keys = Object.keys(data).filter(k => k.indexOf('cpSync') !== 0);
+      if (keys.length === 0) { alert('Nothing to import in that file.'); return; }
+      if (!confirm('Import ' + keys.length + ' entries? Existing entries with the same names will be overwritten.')) return;
+      keys.forEach(k => localStorage.setItem(k, data[k]));
+      populateSessionFilter();
+      renderHistory();
+      renderProgress();
+      alert('Import complete — your progress has been restored.');
+    } catch (e) {
+      alert('Import failed: that is not a valid export file.');
+    } finally {
+      input.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+</script>
+</body>
+</html>
