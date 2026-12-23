@@ -101,4 +101,4 @@ Run `android-app/build-apk.command`.
 
 Plain HTML/CSS/JavaScript, Java for the Android shell, AWS CloudFormation,
 Amazon Cognito, Amazon API Gateway, AWS Lambda (Python), Amazon DynamoDB,
-Amazon SNS and Amazon Bedrock. Built with help from Kiro.
+Amazon SNS and Amazon Bedrock.
